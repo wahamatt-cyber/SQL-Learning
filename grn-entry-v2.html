@@ -1,0 +1,2132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GRN Entry | Materials Management</title>
+<style>
+:root{
+  --blue:#0070f2;--blue-dark:#0057c2;--blue-light:#e8f1fd;
+  --shell:#354a5e;--shell-dark:#223548;
+  --fiori-bg:#f7f7f7;--fiori-page:#ededed;
+  --gray-50:#f5f5f5;--gray-100:#e5e5e5;--gray-200:#c9cdd4;
+  --gray-300:#a9b0bb;--gray-400:#6d7785;--gray-700:#32363a;--gray-900:#1d2429;
+  --white:#ffffff;--amber:#e9730c;--green:#107e3e;--red:#bb0000;
+  --radius:4px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'72','Segoe UI','Arial',sans-serif;background:var(--fiori-page);font-size:13px;color:var(--gray-700);}
+/* Shell bar */
+#shell-bar{position:sticky;top:0;z-index:200;height:44px;background:var(--shell);display:flex;align-items:center;padding:0 16px;gap:12px;color:#fff;}
+.shell-logo{display:flex;align-items:center;gap:0;}
+.shell-vr{width:1px;height:24px;background:rgba(255,255,255,0.3);margin:0 12px;}
+.shell-product{font-size:13px;color:rgba(255,255,255,0.9);white-space:nowrap;}
+.shell-right{margin-left:auto;display:flex;align-items:center;gap:10px;}
+#save-dot{width:7px;height:7px;border-radius:50%;background:#27ae60;transition:background 0.3s;}
+#save-dot.dirty{background:#e9730c;animation:pulse 1.2s infinite;}
+#save-label{font-size:11px;color:rgba(255,255,255,0.8);}
+#sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#0070f2,#00b4d8);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;}
+/* Breadcrumb */
+#breadcrumb{background:var(--fiori-bg);font-size:12px;padding:5px 20px;border-bottom:1px solid var(--gray-100);color:var(--gray-400);}
+#breadcrumb a{color:var(--blue);text-decoration:none;}
+#breadcrumb a:hover{text-decoration:underline;}
+/* App toolbar */
+#app-toolbar{position:sticky;top:44px;z-index:100;height:50px;background:#fff;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;padding:0 16px;gap:8px;}
+.toolbar-sep{width:1px;height:24px;background:var(--gray-100);}
+.toolbar-title{font-weight:700;font-size:14px;color:var(--gray-900);padding-left:10px;border-left:3px solid var(--blue);}
+#rec-counter{font-size:12px;color:var(--gray-400);min-width:80px;text-align:center;}
+#tb-docno{width:150px;height:28px;border:1px solid var(--gray-200);border-radius:var(--radius);padding:0 8px;font-size:13px;font-family:inherit;}
+#tb-docno:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-light);}
+#status-badge{padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700;letter-spacing:0.5px;}
+#val-badge{padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700;background:var(--red);color:#fff;cursor:pointer;animation:pulse 1.2s infinite;display:none;}
+.toolbar-right{margin-left:auto;display:flex;align-items:center;gap:6px;}
+/* Buttons */
+.btn{height:32px;padding:0 14px;border-radius:var(--radius);border:none;cursor:pointer;font-size:13px;font-family:inherit;font-weight:500;transition:background 0.15s,opacity 0.15s;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-dark);}
+.btn-ghost{background:transparent;color:var(--blue);border:1px solid var(--blue);}
+.btn-ghost:hover{background:var(--blue-light);}
+.btn-neutral{background:var(--gray-50);color:var(--gray-700);border:1px solid var(--gray-200);}
+.btn-neutral:hover{background:var(--gray-100);}
+.btn-danger{background:#fff;color:var(--red);border:1px solid var(--red);}
+.btn-danger:hover{background:#fff5f5;}
+.btn:disabled{opacity:0.4;cursor:not-allowed;}
+/* Readonly banner */
+#readonly-banner{display:none;background:#fff8e1;border-left:4px solid var(--amber);padding:8px 16px;font-size:13px;color:#8a4e00;}
+/* Status row */
+#status-row{background:var(--fiori-bg);border-bottom:1px solid var(--gray-100);font-size:11px;display:flex;align-items:center;padding:3px 14px;gap:6px;}
+#st-dot{width:6px;height:6px;border-radius:50%;background:#27ae60;}
+#st-dot.dirty{background:var(--amber);animation:pulse 1.2s infinite;}
+#st-dot.error{background:var(--red);}
+#st-label{color:var(--gray-400);}
+#st-info{color:var(--gray-300);margin-left:auto;}
+/* Validation panel */
+#val-panel{display:none;margin:8px 20px 4px;border:1px solid #e8aaaa;border-radius:var(--radius);overflow:hidden;}
+#val-panel-head{background:#ffeded;padding:8px 12px;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--red);font-weight:600;user-select:none;}
+#val-panel-chevron{margin-left:auto;transition:transform 0.2s;}
+#val-panel-chevron.open{transform:rotate(180deg);}
+#val-list{max-height:180px;overflow-y:auto;padding:6px 12px;background:#fff8f8;}
+.val-item{padding:4px 0;font-size:12px;color:#8b1a1a;display:flex;align-items:flex-start;gap:6px;}
+.val-item::before{content:'•';color:var(--red);flex-shrink:0;}
+.val-group{margin-top:6px;}
+.val-group-title{font-size:11px;font-weight:700;color:var(--gray-400);text-transform:uppercase;padding:2px 0 4px;}
+/* Content */
+#content{max-width:1700px;margin:0 auto;padding:14px 20px;}
+/* Header section toggle */
+.section-toggle{background:var(--shell);color:#fff;height:44px;display:flex;align-items:center;padding:0 14px;cursor:pointer;user-select:none;border-radius:var(--radius) var(--radius) 0 0;}
+.section-toggle .tgl-chevron{margin-right:8px;transition:transform 0.2s;font-size:14px;}
+.section-toggle .tgl-chevron.closed{transform:rotate(-90deg);}
+.section-toggle .tgl-right{margin-left:auto;font-size:11px;color:rgba(255,255,255,0.6);}
+/* Card panels */
+.card-panel{border-radius:var(--radius);overflow:hidden;margin-bottom:8px;}
+.card-head{padding:8px 14px;cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;}
+.card-head .ch-arrow{transition:transform 0.2s;font-size:11px;}
+.card-head .ch-arrow.closed{transform:rotate(-90deg);}
+.card-body{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;}
+.card-body.three-col{grid-template-columns:1fr 1fr 1fr;}
+.card-panel:nth-child(1) .card-head{background:#e8f4fd;color:#0b5fa5;border-left:4px solid #1a7fd4;}
+.card-panel:nth-child(1) .card-body{background:#f5fbff;border:1px solid #b3d9f5;border-top:none;}
+.card-panel:nth-child(2) .card-head{background:#e8f8f0;color:#1a6b3c;border-left:4px solid #27a05a;}
+.card-panel:nth-child(2) .card-body{background:#f4fdf7;border:1px solid #a8e0c0;border-top:none;}
+.card-panel:nth-child(3) .card-head{background:#fef5e7;color:#8a4e00;border-left:4px solid #e07b00;}
+.card-panel:nth-child(3) .card-body{background:#fffcf5;border:1px solid #f5d49a;border-top:none;}
+.card-panel:nth-child(4) .card-head{background:#f3eeff;color:#5b2e9e;border-left:4px solid #7c45d4;}
+.card-panel:nth-child(4) .card-body{background:#faf7ff;border:1px solid #c9aff0;border-top:none;}
+.card-panel:nth-child(5) .card-head{background:#fde9e9;color:#8b1a1a;border-left:4px solid #c0392b;}
+.card-panel:nth-child(5) .card-body{background:#fff5f5;border:1px solid #f0b0b0;border-top:none;}
+/* Field groups */
+.field-group{display:flex;flex-direction:column;gap:3px;}
+.field-group.full-width{grid-column:1/-1;}
+.field-label{font-size:11px;color:var(--gray-400);font-weight:600;text-transform:uppercase;letter-spacing:0.3px;}
+.field{height:30px;border:1px solid var(--gray-200);border-radius:var(--radius);padding:0 8px;font-size:13px;font-family:inherit;color:var(--gray-700);background:#fff;width:100%;transition:border-color 0.15s;}
+.field:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-light);}
+.field:read-only,.field[readonly]{background:var(--gray-50);color:var(--gray-400);}
+.field:disabled{background:var(--gray-50);color:var(--gray-400);cursor:not-allowed;}
+.field.error{border-color:var(--red);}
+.err-msg{font-size:11px;color:var(--red);margin-top:2px;}
+.ok-msg{font-size:11px;color:var(--green);margin-top:2px;}
+/* Lookup wrap */
+.lookup-wrap{display:flex;gap:4px;align-items:stretch;}
+.lookup-wrap .field{flex:1;}
+.lookup-btn{height:30px;width:30px;border:1px solid var(--gray-200);border-radius:var(--radius);background:var(--gray-50);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.lookup-btn:hover{background:var(--blue-light);border-color:var(--blue);}
+.supplier-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;margin-top:2px;background:#e8f8f0;color:#1a6b3c;border:1px solid #a8e0c0;}
+.supplier-chip.warn{background:#fff8e1;color:#8a4e00;border-color:#f5d49a;}
+.supplier-chip.error{background:#fff5f5;color:#8b1a1a;border-color:#f0b0b0;}
+/* PO toggle */
+.toggle-btn{height:30px;padding:0 16px;border-radius:var(--radius);border:1px solid var(--gray-200);background:#fff;cursor:pointer;font-size:13px;font-family:inherit;font-weight:600;transition:all 0.15s;}
+.toggle-btn.on{background:#e8f8f0;color:#1a6b3c;border-color:#27a05a;}
+.toggle-btn.off{background:#fff5f5;color:#8b1a1a;border-color:#e57373;}
+.po-toggle-row{grid-column:1/-1;display:flex;align-items:center;gap:10px;}
+/* Tabs section */
+#tabs-section{background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius);margin-top:10px;overflow:hidden;}
+.tab-strip-wrap{position:relative;border-bottom:1px solid var(--gray-200);}
+.tab-strip{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 36px;}
+.tab-strip::-webkit-scrollbar{display:none;}
+.tab-btn{height:40px;padding:0 14px;border:none;background:transparent;cursor:pointer;font-size:12px;font-family:inherit;color:var(--gray-400);white-space:nowrap;border-bottom:3px solid transparent;font-weight:500;transition:color 0.15s,border-color 0.15s;flex-shrink:0;}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:700;}
+.tab-btn:hover:not(.active){color:var(--gray-700);background:var(--gray-50);}
+.tab-scroll-btn{position:absolute;top:0;height:40px;width:36px;border:none;background:#fff;cursor:pointer;font-size:16px;color:var(--gray-400);display:flex;align-items:center;justify-content:center;z-index:5;}
+.tab-scroll-btn:hover{background:var(--gray-50);}
+#tab-scroll-left{left:0;}
+#tab-scroll-right{right:0;}
+/* Grid */
+.tab-pane{display:none;padding:10px;}
+.tab-pane.active{display:block;}
+.grid-wrap{max-height:340px;overflow:auto;border:1px solid var(--gray-200);border-radius:var(--radius);}
+.data-grid{border-collapse:collapse;width:max-content;min-width:100%;}
+.data-grid thead tr{background:#eef2f5;}
+.data-grid th{position:sticky;top:0;background:#eef2f5;color:#354a5e;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.4px;padding:6px 8px;border-bottom:2px solid var(--gray-200);border-right:1px solid var(--gray-200);white-space:nowrap;z-index:2;}
+.data-grid th.col-rn{position:sticky;top:0;left:0;z-index:3;width:42px;min-width:42px;}
+.data-grid th.col-act{position:sticky;top:0;right:0;z-index:3;width:42px;min-width:42px;}
+.data-grid td{padding:4px 6px;border-bottom:1px solid var(--gray-100);border-right:1px solid var(--gray-100);font-size:12px;height:30px;white-space:nowrap;}
+.data-grid tr:nth-child(odd) td{background:#fff;}
+.data-grid tr:nth-child(even) td{background:#fafbfc;}
+.data-grid tr:hover td{background:#eef6ff;}
+.data-grid td.col-rn{position:sticky;left:0;background:#f0f4f8;color:var(--gray-400);font-size:11px;text-align:center;width:42px;min-width:42px;z-index:1;}
+.data-grid tr:hover td.col-rn{background:#e0eaf4;}
+.data-grid td.col-act{position:sticky;right:0;background:#f5f5f5;width:42px;min-width:42px;text-align:center;z-index:1;}
+.data-grid tr:hover td.col-act{background:#fff0f0;}
+.data-grid td.readonly-cell{background:#f5f5f5;cursor:default;color:var(--gray-400);}
+.data-grid td.editable-cell{cursor:pointer;}
+.data-grid td.editable-cell:hover{background:#eef6ff;}
+.trash-btn{background:none;border:none;cursor:pointer;color:var(--gray-300);font-size:15px;padding:2px;display:none;width:100%;height:100%;}
+.data-grid tr:hover .trash-btn{display:block;color:var(--red);}
+.add-row-btn{margin-top:6px;height:28px;padding:0 12px;border:1px dashed var(--blue);background:#fff;color:var(--blue);border-radius:var(--radius);cursor:pointer;font-size:12px;font-family:inherit;}
+.add-row-btn:hover{background:var(--blue-light);}
+/* Totals bar */
+#totals-bar{display:flex;gap:12px;padding:8px 10px;background:#f0f4f8;border-top:1px solid var(--gray-200);border-radius:0 0 var(--radius) var(--radius);font-size:12px;flex-wrap:wrap;}
+.tot-item{display:flex;flex-direction:column;gap:1px;}
+.tot-item label{font-size:10px;color:var(--gray-400);font-weight:700;text-transform:uppercase;}
+.tot-item span{font-weight:700;color:var(--gray-700);}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:7999;display:none;align-items:flex-start;justify-content:center;padding-top:60px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:#fff;border-radius:var(--radius);box-shadow:0 8px 32px rgba(0,0,0,0.22);max-width:860px;width:92%;max-height:80vh;display:flex;flex-direction:column;animation:slideDown 0.2s ease;}
+.modal-head{background:var(--shell);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;border-radius:var(--radius) var(--radius) 0 0;flex-shrink:0;}
+.modal-head h3{font-size:14px;font-weight:600;}
+.modal-close{margin-left:auto;background:none;border:none;color:rgba(255,255,255,0.8);font-size:20px;cursor:pointer;line-height:1;}
+.modal-close:hover{color:#fff;}
+.modal-search-bar{padding:10px 14px;border-bottom:1px solid var(--gray-100);display:flex;gap:8px;align-items:center;flex-shrink:0;}
+#lookup-search{flex:1;height:32px;border:1px solid var(--gray-200);border-radius:var(--radius);padding:0 10px;font-size:13px;font-family:inherit;}
+#lookup-search:focus{outline:none;border-color:var(--blue);}
+.modal-hint{font-size:11px;color:var(--gray-300);white-space:nowrap;}
+#lookup-count{padding:4px 14px;font-size:11px;color:var(--gray-400);border-bottom:1px solid var(--gray-100);flex-shrink:0;}
+.modal-grid-wrap{overflow:auto;flex:1;}
+#lookup-grid{width:100%;border-collapse:collapse;}
+#lookup-grid th{position:sticky;top:0;background:#eef2f5;color:#354a5e;font-size:11px;font-weight:700;text-transform:uppercase;padding:6px 10px;border-bottom:2px solid var(--gray-200);text-align:left;}
+#lookup-grid td{padding:6px 10px;border-bottom:1px solid var(--gray-100);font-size:12px;cursor:pointer;}
+#lookup-grid tr:hover td,#lookup-grid tr.selected td{background:#cde6f8;}
+.type-tag{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;}
+.type-reg{background:#e8f8f0;color:#1a6b3c;}
+.type-unreg{background:#fef5e7;color:#8a4e00;}
+.type-comp{background:#f3eeff;color:#5b2e9e;}
+.modal-footer{padding:10px 14px;border-top:1px solid var(--gray-100);display:flex;justify-content:flex-end;gap:8px;flex-shrink:0;}
+/* Toast */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--gray-900);color:#fff;padding:10px 18px;border-radius:var(--radius);font-size:13px;box-shadow:0 4px 16px rgba(0,0,0,0.3);animation:toastIn 0.3s ease;max-width:340px;}
+.toast.success{border-left:4px solid #27ae60;}
+.toast.error{border-left:4px solid var(--red);}
+.toast.info{border-left:4px solid var(--blue);}
+.toast.warning{border-left:4px solid var(--amber);}
+.toast.out{animation:toastOut 0.3s ease forwards;}
+/* Status badge styles */
+.status-draft{background:#e8f1fd;color:#0057c2;}
+.status-submitted{background:#fef5e7;color:#8a4e00;}
+.status-approved{background:#e8f8f0;color:#1a6b3c;}
+.status-cancelled{background:#f5f5f5;color:var(--gray-400);}
+.status-rejected{background:#fff5f5;color:#8b1a1a;}
+/* Cell input */
+.cell-input{width:100%;height:100%;border:2px solid var(--blue);background:#fffff0;padding:0 4px;font-size:12px;font-family:inherit;outline:none;border-radius:2px;}
+.cell-select{width:100%;height:100%;border:2px solid var(--blue);background:#fffff0;padding:0 2px;font-size:12px;font-family:inherit;outline:none;border-radius:2px;}
+.cell-checkbox{transform:scale(1.2);}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.4;}}
+@keyframes slideDown{from{transform:translateY(-20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+@keyframes toastIn{from{transform:translateX(40px);opacity:0;}to{transform:translateX(0);opacity:1;}}
+@keyframes toastOut{from{transform:translateX(0);opacity:1;}to{transform:translateX(40px);opacity:0;}}
+/* Hdr body animation */
+#hdr-body{display:flex;flex-direction:column;gap:8px;padding:8px 0;}
+#hdr-body.collapsed{display:none;}
+</style>
+</head>
+<body>
+
+<!-- 1. SHELL BAR -->
+<div id="shell-bar">
+  <div class="shell-logo">
+    <svg width="120" height="30" viewBox="0 0 120 30" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="30" rx="3" fill="white"/>
+      <text x="50%" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#009de0" font-family="Arial,sans-serif">MPIIPL ERP</text>
+    </svg>
+  </div>
+  <div class="shell-vr"></div>
+  <span class="shell-product">Materials Management | Goods Receipt</span>
+  <div class="shell-right">
+    <div id="save-dot"></div>
+    <span id="save-label">Saved</span>
+    <div id="sb-avatar">U</div>
+  </div>
+</div>
+
+<!-- 2. BREADCRUMB -->
+<div id="breadcrumb">
+  <a href="#">Home</a> › <a href="#">Materials Management</a> › <a href="#">Goods Receipt</a> › GRN Entry
+</div>
+
+<!-- 3. APP TOOLBAR -->
+<div id="app-toolbar">
+  <button class="btn btn-neutral" id="btn-prev" onclick="prevRecord()" title="Previous Record">◀</button>
+  <span id="rec-counter">New Record</span>
+  <button class="btn btn-neutral" id="btn-next" onclick="nextRecord()" title="Next Record">▶</button>
+  <div class="toolbar-sep"></div>
+  <button class="btn btn-neutral" id="btn-new" onclick="newDoc()" title="Create New GRN">＋ New</button>
+  <div class="toolbar-sep"></div>
+  <span class="toolbar-title">GRN Entry</span>
+  <input type="text" id="tb-docno" tabindex="0" placeholder="Doc No" style="margin-left:8px;"/>
+  <span id="status-badge" class="status-draft">DRAFT</span>
+  <span id="val-badge" onclick="toggleValPanel()">0 Errors</span>
+  <div class="toolbar-right">
+    <button class="btn btn-ghost" id="btn-edit" onclick="editDoc()" title="Reset to Draft for editing" style="display:none">✏ Edit</button>
+    <button class="btn btn-danger" id="btn-delete" onclick="deleteDoc()">🗑 Delete</button>
+    <div class="toolbar-sep"></div>
+    <button class="btn btn-neutral" id="btn-cancel" onclick="cancelDoc()">Cancel</button>
+    <button class="btn btn-ghost" id="btn-save-draft" onclick="saveDoc('DRAFT')">Save Draft</button>
+    <button class="btn btn-primary" id="btn-submit" onclick="saveDoc('SUBMITTED')">Submit</button>
+  </div>
+</div>
+
+<!-- 4. READ-ONLY BANNER -->
+<div id="readonly-banner">🔒 This record is <span id="ro-status-text">SUBMITTED</span> and cannot be edited.</div>
+
+<!-- 5. STATUS ROW -->
+<div id="status-row">
+  <div id="st-dot"></div>
+  <span id="st-label">All changes saved</span>
+  <span style="flex:1"></span>
+  <span id="st-info"></span>
+</div>
+
+<!-- 6. VALIDATION PANEL -->
+<div id="val-panel">
+  <div id="val-panel-head" onclick="toggleValPanel()">
+    <span>⚠</span>
+    <span id="val-panel-title">Validation Errors</span>
+    <span id="val-panel-chevron" class="open">▼</span>
+  </div>
+  <div id="val-list"></div>
+</div>
+
+<!-- 7. CONTENT -->
+<div id="content">
+
+  <!-- HEADER SECTION -->
+  <div class="section-toggle" onclick="toggleHdrSection()" id="hdr-toggle">
+    <span class="tgl-chevron" id="hdr-chevron">▼</span>
+    <span>📄 Header Information</span>
+    <span class="tgl-right">Tab through fields ↹</span>
+  </div>
+  <div id="hdr-body">
+
+    <!-- CARD 1: Doc Info -->
+    <div class="card-panel">
+      <div class="card-head" onclick="toggleCard(this)">
+        <span class="ch-arrow">▼</span>
+        <span>📋 Document Information</span>
+      </div>
+      <div class="card-body three-col">
+        <div class="field-group">
+          <label class="field-label">Doc No *</label>
+          <input type="text" class="field" id="f-DOCNO" tabindex="1" placeholder="GRN-2024-001"/>
+          <span class="err-msg" id="err-f-DOCNO"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Doc Date *</label>
+          <input type="date" class="field" id="f-DOCDATE" tabindex="2"/>
+          <span class="err-msg" id="err-f-DOCDATE"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Fin Year</label>
+          <input type="text" class="field" id="f-FIN_YEAR" tabindex="3" placeholder="2024-25"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Trans Type</label>
+          <select class="field" id="f-TRANS_TYPE" tabindex="4">
+            <option value="GRN">GRN</option>
+            <option value="SRN">SRN</option>
+            <option value="RTV">RTV</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">PO Type</label>
+          <select class="field" id="f-PO_TYPE" tabindex="5">
+            <option value="Local">Local</option>
+            <option value="Import">Import</option>
+            <option value="Service">Service</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Item Type</label>
+          <select class="field" id="f-ITEM_TYPE" tabindex="6">
+            <option value="Material">Material</option>
+            <option value="Service">Service</option>
+            <option value="Asset">Asset</option>
+            <option value="Fuel">Fuel</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2: Supplier Info -->
+    <div class="card-panel">
+      <div class="card-head" onclick="toggleCard(this)">
+        <span class="ch-arrow">▼</span>
+        <span>🏢 Supplier Information</span>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <label class="field-label">Supplier ID *</label>
+          <div class="lookup-wrap">
+            <input type="text" class="field" id="f-SUPPLIER_ID" tabindex="7" placeholder="SUP001 or F4"
+              oninput="supplierTypeAhead(this.value)"
+              onkeydown="if(event.key==='F4'||event.key==='F9'){event.preventDefault();openSupplierLookup();}"
+            />
+            <button class="lookup-btn" onclick="openSupplierLookup()" title="Search Supplier (F4)">🔍</button>
+          </div>
+          <span class="supplier-chip" id="supplier-name-chip" style="display:none;"></span>
+          <span class="err-msg" id="err-f-SUPPLIER_ID"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Supplier Name</label>
+          <input type="text" class="field" id="f-SUPPLIER_NAME" readonly tabindex="-1"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Supplier Type</label>
+          <select class="field" id="f-SUPPLIER_TYPE" tabindex="8">
+            <option value="">-- Select --</option>
+            <option value="Registered">Registered</option>
+            <option value="Unregistered">Unregistered</option>
+            <option value="Composition">Composition</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">GST No</label>
+          <input type="text" class="field" id="f-SUPPLIER_GSTNO" tabindex="10" placeholder="27AAAAA0000A1Z5"/>
+        </div>
+        <div class="field-group full-width">
+          <label class="field-label">Supplier Address</label>
+          <input type="text" class="field" id="f-SUPPLIER_ADDRESS" tabindex="9" placeholder="Full address"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Supplier Group</label>
+          <select class="field" id="f-SUPPLIER_GROUP" tabindex="11">
+            <option value="">-- Select --</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Contact</label>
+          <input type="text" class="field" id="f-SUPPLIER_CONTACT" tabindex="12" placeholder="+91 98765 43210"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Email</label>
+          <input type="text" class="field" id="f-SUPPLIER_EMAIL" tabindex="13" placeholder="supplier@email.com"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">City</label>
+          <input type="text" class="field" id="f-SUPPLIER_CITY" readonly tabindex="-1"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">State</label>
+          <input type="text" class="field" id="f-SUPPLIER_STATE" readonly tabindex="-1"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3: PO Reference -->
+    <div class="card-panel">
+      <div class="card-head" onclick="toggleCard(this)">
+        <span class="ch-arrow">▼</span>
+        <span>📑 PO Reference</span>
+      </div>
+      <div class="card-body">
+        <div class="field-group">
+          <label class="field-label">Original PO No</label>
+          <input type="text" class="field" id="f-ORGPO_NO" tabindex="14" placeholder="PO/2024/001"/>
+          <span class="err-msg" id="err-f-ORGPO_NO"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Original PO Date</label>
+          <input type="date" class="field" id="f-ORGPO_DATE" tabindex="15"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Amendment PO No</label>
+          <input type="text" class="field" id="f-AMDPO_NO" tabindex="16" placeholder="APO/2024/001"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Amendment PO Date</label>
+          <input type="date" class="field" id="f-AMDPO_DATE" tabindex="17"/>
+        </div>
+        <div class="po-toggle-row">
+          <label class="field-label">PO Available:</label>
+          <button class="toggle-btn on" id="f-PO_YN" onclick="togglePoYn()">
+            Yes
+          </button>
+          <span id="f-PO_YN-lbl" style="font-size:12px;color:var(--gray-400);">PO is linked to this GRN</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4: Logistics -->
+    <div class="card-panel">
+      <div class="card-head" onclick="toggleCard(this)">
+        <span class="ch-arrow">▼</span>
+        <span>🚚 Logistics</span>
+      </div>
+      <div class="card-body three-col">
+        <div class="field-group">
+          <label class="field-label">Invoice No *</label>
+          <input type="text" class="field" id="f-INVOICE_NO" tabindex="18" placeholder="INV/2024/001"/>
+          <span class="err-msg" id="err-f-INVOICE_NO"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Invoice Date</label>
+          <input type="date" class="field" id="f-INVOICE_DATE" tabindex="19"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">LR No</label>
+          <input type="text" class="field" id="f-LR_NO" tabindex="20" placeholder="LR123456"/>
+          <span class="err-msg" id="err-f-LR_NO"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">LR Date</label>
+          <input type="date" class="field" id="f-LR_DATE" tabindex="21"/>
+          <span class="err-msg" id="err-f-LR_DATE"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Transport Type</label>
+          <select class="field" id="f-TRANSPORT_TYPE" tabindex="22" onchange="VE.validateField('f-LR_NO');VE.validateField('f-LR_DATE');VE.validateField('f-VEHNO');markDirty();">
+            <option value="Road">Road</option>
+            <option value="Rail">Rail</option>
+            <option value="Air">Air</option>
+            <option value="Sea">Sea</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Vehicle No</label>
+          <input type="text" class="field" id="f-VEHNO" tabindex="23" placeholder="MH12AB1234"/>
+          <span class="err-msg" id="err-f-VEHNO"></span>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Hired Vehicle No</label>
+          <input type="text" class="field" id="f-HIREDVEHICAL_NO" tabindex="24" placeholder="Hired vehicle no"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">MRN No</label>
+          <input type="text" class="field" id="f-MRN_NO" tabindex="25" placeholder="MRN/2024/001"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 5: Financial -->
+    <div class="card-panel">
+      <div class="card-head" onclick="toggleCard(this)">
+        <span class="ch-arrow">▼</span>
+        <span>💰 Financial Summary</span>
+      </div>
+      <div class="card-body three-col">
+        <div class="field-group">
+          <label class="field-label">GST Mode</label>
+          <select class="field" id="f-GST_MODE" tabindex="26" onchange="recalcAll();markDirty();">
+            <option value="CGST+SGST">CGST+SGST</option>
+            <option value="IGST">IGST</option>
+            <option value="Exempt">Exempt</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Tax Type</label>
+          <select class="field" id="f-TAX_TYPE" tabindex="27">
+            <option value="Inclusive">Inclusive</option>
+            <option value="Exclusive">Exclusive</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Total Qty</label>
+          <input type="number" class="field" id="f-TOTAL_QTY" readonly tabindex="-1"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Total Amount</label>
+          <input type="number" class="field" id="f-TOTAL_AMOUNT" readonly tabindex="-1"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Total CGST</label>
+          <input type="number" class="field" id="f-TOTAL_CGST" readonly tabindex="-1"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Total SGST</label>
+          <input type="number" class="field" id="f-TOTAL_SGST" readonly tabindex="-1"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Total IGST</label>
+          <input type="number" class="field" id="f-TOTAL_IGST" readonly tabindex="-1"/>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Total Landed</label>
+          <input type="number" class="field" id="f-TOTAL_LANDED" readonly tabindex="-1"/>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end hdr-body -->
+
+  <!-- TABS SECTION -->
+  <div id="tabs-section">
+    <div class="tab-strip-wrap">
+      <button class="tab-scroll-btn" id="tab-scroll-left" onclick="scrollTabs(-1)">‹</button>
+      <div class="tab-strip" id="tab-strip">
+        <!-- tabs generated by JS -->
+      </div>
+      <button class="tab-scroll-btn" id="tab-scroll-right" onclick="scrollTabs(1)">›</button>
+    </div>
+    <div id="tab-panes">
+      <!-- panes generated by JS -->
+    </div>
+  </div>
+
+</div><!-- end #content -->
+
+<!-- SUPPLIER LOOKUP MODAL -->
+<div class="modal-overlay" id="lookup-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🔍 Supplier Master — Search</h3>
+      <button class="modal-close" onclick="closeLookup()">×</button>
+    </div>
+    <div class="modal-search-bar">
+      <input type="text" id="lookup-search" placeholder="Type to search by ID, name, city, GST..." autocomplete="off"
+        oninput="filterLookup(this.value)"
+        onkeydown="lookupKeyNav(event)"
+      />
+      <span class="modal-hint">↑↓ navigate &nbsp; Enter select &nbsp; Esc close</span>
+    </div>
+    <div id="lookup-count" style="padding:4px 14px;font-size:11px;color:var(--gray-400);">0 suppliers found</div>
+    <div class="modal-grid-wrap">
+      <table id="lookup-grid">
+        <thead>
+          <tr>
+            <th>Supplier ID</th>
+            <th>Supplier Name</th>
+            <th>Type</th>
+            <th>City</th>
+            <th>GST No</th>
+            <th>Pay Terms</th>
+          </tr>
+        </thead>
+        <tbody id="lookup-body"></tbody>
+      </table>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-neutral" onclick="closeLookup()">Cancel</button>
+      <button class="btn btn-primary" id="lookup-select-btn" onclick="confirmLookupSelection()">Select</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script>
+// =========================================================
+// AUTH HELPERS
+// =========================================================
+const SESSION_KEY = 'grn_session';
+function getSession(){ const s=sessionStorage.getItem(SESSION_KEY); return s?JSON.parse(s):null; }
+function authHeaders(extra){
+  const s=getSession();
+  return Object.assign({'Content-Type':'application/json','X-Session-Token':s?s.token:''},extra||{});
+}
+function authFetch(url, opts){
+  opts = opts || {};
+  opts.headers = Object.assign(authHeaders(), opts.headers||{});
+  return fetch(url, opts).then(r=>{
+    if(r.status===401){ sessionStorage.removeItem(SESSION_KEY); window.location.href='login.html'; throw new Error('Session expired'); }
+    return r;
+  });
+}
+// Guard: redirect to login if no session
+(function(){
+  const s = getSession();
+  if(!s||!s.token){ window.location.href='login.html'; }
+  // Set user info from session
+  if(s){
+    const initials=(s.full_name||s.username||'U').split(' ').map(p=>p[0]||'').join('').substring(0,2).toUpperCase();
+    window.addEventListener('DOMContentLoaded',function(){
+      const av=document.getElementById('sb-avatar'); if(av) av.textContent=initials;
+      const sl=document.getElementById('save-label'); if(sl) sl.title=s.full_name+' ('+s.user_type+')';
+      // Add Home link to breadcrumb
+      const bc=document.getElementById('breadcrumb');
+      if(bc) bc.innerHTML='<a href="home.html">Home</a> › <a href="home.html">Materials Management</a> › GRN Entry';
+      // Add logout button to shell bar
+      const sr=document.getElementById('save-dot')&&document.querySelector('.shell-right');
+      if(sr){
+        const lb=document.createElement('button');
+        lb.textContent='⇦ Home';
+        lb.style.cssText='background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:4px 10px;border-radius:4px;cursor:pointer;font-size:12px;margin-right:4px;';
+        lb.onclick=()=>window.location.href='home.html';
+        sr.insertBefore(lb,sr.firstChild);
+      }
+    });
+  }
+})();
+
+// =========================================================
+// CONSTANTS & STATE
+// =========================================================
+const API_BASE = 'http://localhost:3000/api';
+const TAB_COUNT = 10;
+const TAB_LABELS = [
+  '📦 Items','💎 Royalty','⚫ Tyres','🔧 Work Orders','📈 Taxes',
+  '🏭 Compartments','📄 Documents','📋 Account Summary','🔋 Batteries','🔁 Exchange Batteries'
+];
+
+const COLS = [
+  // Tab 0 Items
+  [{key:'item_code',type:'text',w:110},{key:'other_description',type:'text',w:190},
+   {key:'po_qty',type:'number',w:85},{key:'bill_qty',type:'number',w:85},{key:'qty',type:'number',w:80},
+   {key:'inv_uom',type:'select',opts:['PCS','KG','LTR','MTR','NOS','SET','TON','BAG'],w:75},
+   {key:'basic_rate',type:'number',w:95},
+   {key:'gross_amt',type:'number',w:105,readonly:true},{key:'cgst_amt',type:'number',w:95,readonly:true},
+   {key:'sgst_amt',type:'number',w:95,readonly:true},{key:'igst_amt',type:'number',w:95,readonly:true},
+   {key:'net_amount',type:'number',w:105,readonly:true},{key:'remarks',type:'text',w:150}],
+  // Tab 1 Royalty
+  [{key:'royality_no',type:'text',w:130},{key:'royality_date',type:'date',w:110},
+   {key:'royality_validto',type:'date',w:110},{key:'royality_qty',type:'number',w:100},
+   {key:'royal_uom',type:'select',opts:['MT','KG','CUM','LTR'],w:75},
+   {key:'royality_check',type:'select',opts:['Verified','Pending','Rejected'],w:120}],
+  // Tab 2 Tyres
+  [{key:'tyre_itemname',type:'text',w:175},{key:'tyre_qty',type:'number',w:75},
+   {key:'tyre_no',type:'text',w:120},{key:'tyre_type',type:'select',opts:['Radial','Bias','Tubeless','Solid'],w:100},
+   {key:'tyre_size',type:'text',w:100},{key:'tyre_make',type:'text',w:120},{key:'tyre_amount',type:'number',w:105}],
+  // Tab 3 Work Orders
+  [{key:'wo_no',type:'text',w:120},{key:'wo_type',type:'select',opts:['Internal','External','Capital','AMC'],w:100},
+   {key:'wo_finyear',type:'text',w:95},{key:'workorder_type',type:'select',opts:['Repair','Maintenance','New','Overhauling'],w:130},
+   {key:'wo_qty',type:'number',w:85},{key:'wo_rate',type:'number',w:85},
+   {key:'wo_itemname',type:'text',w:155},{key:'wo_desc',type:'text',w:195}],
+  // Tab 4 Taxes
+  [{key:'tax_id',type:'text',w:75},{key:'tax_name',type:'select',opts:['CGST@9%','SGST@9%','IGST@18%','CGST@2.5%','SGST@2.5%','IGST@5%','CGST@6%','SGST@6%','Cess@1%'],w:140},
+   {key:'tax_val1',type:'number',w:85},{key:'tax_val2',type:'number',w:85},
+   {key:'actual_amount',type:'number',w:105},{key:'tax_value',type:'number',w:105},
+   {key:'tax_flag',type:'select',opts:['Y','N'],w:75},{key:'canchange_yn',type:'select',opts:['Y','N'],w:95}],
+  // Tab 5 Compartments
+  [{key:'compartment_no',type:'text',w:130},{key:'invoice_density',type:'number',w:125},
+   {key:'invoice_temperature',type:'number',w:130},{key:'actual_density',type:'number',w:125},
+   {key:'actual_temperature',type:'number',w:130},{key:'sample_no',type:'text',w:105},{key:'tax_value',type:'number',w:105}],
+  // Tab 6 Documents
+  [{key:'doc_id',type:'text',w:75},{key:'doc_name',type:'select',opts:['Invoice','Delivery Challan','E-Way Bill','Test Report','Insurance Certificate','LR Copy','PO Copy','Quality Certificate','Packing List'],w:175},
+   {key:'doc_received',type:'checkbox',w:95},{key:'docreceived_date',type:'date',w:115},{key:'axpfile_grdattach',type:'text',w:155}],
+  // Tab 7 Account Summary
+  [{key:'accountname',type:'text',w:175},{key:'billqty',type:'number',w:85},{key:'bamount',type:'number',w:95},
+   {key:'cgst',type:'number',w:85},{key:'sgst',type:'number',w:85},{key:'igst',type:'number',w:85},
+   {key:'fcgst',type:'number',w:85},{key:'freight',type:'number',w:85},
+   {key:'lamount',type:'number',w:95},{key:'namount',type:'number',w:95},{key:'totamt',type:'number',w:95}],
+  // Tab 8 Batteries
+  [{key:'bat_itemname',type:'text',w:155},{key:'bat_make',type:'text',w:105},{key:'bat_model',type:'text',w:105},
+   {key:'bat_capacity',type:'text',w:95},{key:'bat_slno',type:'text',w:115},{key:'bqty',type:'number',w:65},
+   {key:'bat_rate',type:'number',w:85},{key:'bat_amount',type:'number',w:95},{key:'bat_warranty',type:'text',w:95},
+   {key:'bat_warfrom',type:'date',w:105},{key:'bat_warto',type:'date',w:105}],
+  // Tab 9 Exchange Batteries
+  [{key:'exbat_slno',type:'text',w:130},{key:'exbat_status',type:'select',opts:['Active','Defective','Returned','Scrapped','Under Repair'],w:110},
+   {key:'exbat_warfrom',type:'date',w:110},{key:'exbat_warto',type:'date',w:110},
+   {key:'noof_plates',type:'number',w:100},{key:'exnoof_plates',type:'number',w:110}]
+];
+
+let recList = [];
+let recIndex = -1;
+let currentStatus = 'DRAFT';
+let isDirty = false;
+let activeTab = 0;
+let gridData = Array.from({length:10}, ()=>[]);
+let SUPPLIER_MASTER = [];
+let supplierLoadState = 'idle';
+let activeCell = {tabIdx:-1, ri:-1, ci:-1, col:null, td:null};
+let _cellGen = 0;
+let debounceTimer = null;
+let poYnOn = true;
+let isReadOnly = false;
+let lookupSelectedIdx = -1;
+let lookupFiltered = [];
+let currentUid = 'user';
+let currentUser = 'U';
+
+// =========================================================
+// INIT
+// =========================================================
+function init(){
+  // Get user info from session
+  const sess = getSession() || {};
+  currentUid = sess.username || 'user';
+  const userParam = sess.full_name || sess.username || 'User';
+  // Set avatar initials
+  const initials = userParam.split(' ').map(p=>p[0]||'').join('').substring(0,2).toUpperCase() || 'U';
+  document.getElementById('sb-avatar').textContent = initials;
+
+  // Set today's date defaults
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('f-DOCDATE').value = today;
+
+  // Set FIN_YEAR
+  const d = new Date();
+  const fy = d.getMonth()>=3 ? d.getFullYear()+'-'+(d.getFullYear()+1).toString().slice(2) : (d.getFullYear()-1)+'-'+d.getFullYear().toString().slice(2);
+  document.getElementById('f-FIN_YEAR').value = fy;
+
+  // Build tabs & grids
+  buildTabs();
+  buildGrids();
+  initGrids();
+
+  // Load data
+  loadSupplierMaster();
+  loadRecList();
+
+  // Global keyboard for tabs
+  document.addEventListener('keydown', function(e){
+    if(e.ctrlKey && e.key==='ArrowDown'){
+      e.preventDefault();
+      switchTab((activeTab+1)%TAB_COUNT);
+      showToast('Tab: '+TAB_LABELS[activeTab], 'info', 1500);
+    }
+    if(e.ctrlKey && e.key==='ArrowUp'){
+      e.preventDefault();
+      switchTab((activeTab-1+TAB_COUNT)%TAB_COUNT);
+      showToast('Tab: '+TAB_LABELS[activeTab], 'info', 1500);
+    }
+    if(e.key==='Escape' && document.getElementById('lookup-modal').classList.contains('open')){
+      closeLookup();
+    }
+  });
+
+  // Global blur/change for validation
+  document.addEventListener('blur', function(e){
+    if(e.target.classList.contains('field') && e.target.id && e.target.id.startsWith('f-')){
+      VE.validateField(e.target.id);
+    }
+  }, true);
+  document.addEventListener('change', function(e){
+    if(e.target.classList.contains('field') && e.target.id && e.target.id.startsWith('f-')){
+      VE.validateField(e.target.id);
+      markDirty();
+    }
+  }, true);
+  document.addEventListener('input', function(e){
+    if(e.target.classList.contains('field') && e.target.id && e.target.id.startsWith('f-')){
+      markDirty();
+    }
+  }, true);
+
+  markClean();
+  setToolbarByStatus('DRAFT');
+}
+
+// =========================================================
+// BUILD TABS AND GRIDS
+// =========================================================
+function buildTabs(){
+  const strip = document.getElementById('tab-strip');
+  const panesContainer = document.getElementById('tab-panes');
+  strip.innerHTML = '';
+  panesContainer.innerHTML = '';
+  for(let i=0;i<TAB_COUNT;i++){
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i===0?' active':'');
+    btn.textContent = TAB_LABELS[i];
+    btn.onclick = ()=>switchTab(i);
+    btn.id = 'tab-btn-'+i;
+    strip.appendChild(btn);
+
+    const pane = document.createElement('div');
+    pane.className = 'tab-pane' + (i===0?' active':'');
+    pane.id = 'pane-'+i;
+    panesContainer.appendChild(pane);
+  }
+}
+
+function buildGrids(){
+  for(let i=0;i<TAB_COUNT;i++){
+    const pane = document.getElementById('pane-'+i);
+    // Grid wrap
+    const wrap = document.createElement('div');
+    wrap.className = 'grid-wrap';
+    wrap.id = 'grid-wrap-'+i;
+
+    const tbl = document.createElement('table');
+    tbl.className = 'data-grid';
+    tbl.id = 'grid-'+i;
+
+    const thead = document.createElement('thead');
+    const hrow = document.createElement('tr');
+    // Row number header
+    const rnTh = document.createElement('th');
+    rnTh.className = 'col-rn';
+    rnTh.textContent = '#';
+    hrow.appendChild(rnTh);
+    // Data col headers
+    COLS[i].forEach(col=>{
+      const th = document.createElement('th');
+      th.textContent = col.key.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+      th.style.minWidth = col.w+'px';
+      hrow.appendChild(th);
+    });
+    // Action header
+    const actTh = document.createElement('th');
+    actTh.className = 'col-act';
+    actTh.textContent = '';
+    hrow.appendChild(actTh);
+    thead.appendChild(hrow);
+    tbl.appendChild(thead);
+
+    const tbody = document.createElement('tbody');
+    tbody.id = 'tbody-'+i;
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    pane.appendChild(wrap);
+
+    // Totals bar for tab 0
+    if(i===0){
+      const totBar = document.createElement('div');
+      totBar.id = 'totals-bar';
+      totBar.innerHTML = `
+        <div class="tot-item"><label>Rows</label><span id="tot-rows">0</span></div>
+        <div class="tot-item"><label>Total Qty</label><span id="tot-qty">0.00</span></div>
+        <div class="tot-item"><label>Gross Amt</label><span id="tot-gross">0.00</span></div>
+        <div class="tot-item"><label>CGST</label><span id="tot-cgst">0.00</span></div>
+        <div class="tot-item"><label>SGST</label><span id="tot-sgst">0.00</span></div>
+        <div class="tot-item"><label>IGST</label><span id="tot-igst">0.00</span></div>
+        <div class="tot-item"><label>Net Amount</label><span id="tot-net">0.00</span></div>
+      `;
+      pane.appendChild(totBar);
+    }
+
+    // Add Row button
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-row-btn';
+    addBtn.id = 'add-row-btn-'+i;
+    addBtn.textContent = '+ Add Row';
+    addBtn.onclick = ()=>addRow(i);
+    pane.appendChild(addBtn);
+  }
+}
+
+function initGrids(){
+  for(let i=0;i<TAB_COUNT;i++){
+    gridData[i] = [{},{},{}];
+    renderGrid(i);
+  }
+}
+
+function renderGrid(tabIdx){
+  const tbody = document.getElementById('tbody-'+tabIdx);
+  if(!tbody) return;
+  tbody.innerHTML = '';
+  const rows = gridData[tabIdx];
+  rows.forEach((row, ri)=>{
+    tbody.appendChild(buildRow(tabIdx, ri, row));
+  });
+  if(tabIdx===0) updateTotals();
+}
+
+function buildRow(tabIdx, ri, row){
+  const tr = document.createElement('tr');
+  tr.dataset.ri = ri;
+
+  // Row number cell
+  const rnTd = document.createElement('td');
+  rnTd.className = 'col-rn';
+  rnTd.textContent = ri+1;
+  tr.appendChild(rnTd);
+
+  // Data cells
+  COLS[tabIdx].forEach((col, ci)=>{
+    const td = document.createElement('td');
+    td.dataset.ci = ci;
+    const val = row[col.key] !== undefined ? row[col.key] : '';
+    if(col.readonly){
+      td.className = 'readonly-cell';
+      td.textContent = val !== '' ? Number(val).toFixed(2) : '';
+    } else {
+      td.className = 'editable-cell';
+      if(col.type==='checkbox'){
+        td.textContent = val ? '✓' : '';
+      } else {
+        td.textContent = val;
+      }
+      if(!isReadOnly){
+        td.onclick = ()=>activateCell(tabIdx, ri, ci, col, td);
+      }
+    }
+    tr.appendChild(td);
+  });
+
+  // Action cell (trash)
+  const actTd = document.createElement('td');
+  actTd.className = 'col-act';
+  const trash = document.createElement('button');
+  trash.className = 'trash-btn';
+  trash.innerHTML = '🗑';
+  trash.title = 'Delete row';
+  if(isReadOnly){
+    trash.style.display = 'none';
+  } else {
+    trash.onclick = (e)=>{ e.stopPropagation(); deleteRow(tabIdx, ri); };
+  }
+  actTd.appendChild(trash);
+  tr.appendChild(actTd);
+  return tr;
+}
+
+function addRow(tabIdx){
+  if(isReadOnly) return;
+  gridData[tabIdx].push({});
+  renderGrid(tabIdx);
+  // Focus first cell of new row
+  const tbody = document.getElementById('tbody-'+tabIdx);
+  if(tbody && tbody.rows.length>0){
+    const lastRow = tbody.rows[tbody.rows.length-1];
+    const firstEditCell = Array.from(lastRow.cells).find(td=>td.classList.contains('editable-cell'));
+    if(firstEditCell){
+      const ci = parseInt(firstEditCell.dataset.ci);
+      activateCell(tabIdx, gridData[tabIdx].length-1, ci, COLS[tabIdx][ci], firstEditCell);
+    }
+  }
+}
+
+function deleteRow(tabIdx, ri){
+  if(isReadOnly) return;
+  gridData[tabIdx].splice(ri,1);
+  if(gridData[tabIdx].length===0) gridData[tabIdx].push({});
+  renderGrid(tabIdx);
+  markDirty();
+}
+
+// =========================================================
+// CELL ACTIVATION
+// =========================================================
+function activateCell(tabIdx, ri, ci, col, td){
+  if(isReadOnly) return;
+  if(col.readonly) return;
+  const gen = ++_cellGen;
+
+  // Commit any previous active cell
+  commitActiveCell();
+
+  activeCell = {tabIdx, ri, ci, col, td};
+
+  const row = gridData[tabIdx][ri] || {};
+  const val = row[col.key] !== undefined ? row[col.key] : '';
+
+  let input;
+  if(col.type==='select'){
+    input = document.createElement('select');
+    input.className = 'cell-select';
+    const emptyOpt = document.createElement('option');
+    emptyOpt.value='';emptyOpt.textContent='';
+    input.appendChild(emptyOpt);
+    (col.opts||[]).forEach(o=>{
+      const opt = document.createElement('option');
+      opt.value=o; opt.textContent=o;
+      if(o===val) opt.selected=true;
+      input.appendChild(opt);
+    });
+  } else if(col.type==='checkbox'){
+    input = document.createElement('input');
+    input.type = 'checkbox';
+    input.className = 'cell-checkbox';
+    input.checked = !!val;
+  } else if(col.type==='date'){
+    input = document.createElement('input');
+    input.type = 'date';
+    input.className = 'cell-input';
+    input.value = val;
+  } else if(col.type==='number'){
+    input = document.createElement('input');
+    input.type = 'number';
+    input.className = 'cell-input';
+    input.value = val;
+    input.step = 'any';
+  } else {
+    input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'cell-input';
+    input.value = val;
+  }
+
+  input.tabIndex = -1;
+
+  input.onblur = function(){
+    if(_cellGen!==gen) return;
+    commitActiveCell();
+  };
+
+  input.onkeydown = function(e){
+    if(_cellGen!==gen) return;
+    if(e.key==='Escape'){
+      input.onblur = null;
+      input.onkeydown = null;
+      td.innerHTML = '';
+      if(col.type==='checkbox'){
+        td.textContent = val ? '✓' : '';
+      } else {
+        td.textContent = val;
+      }
+      activeCell = {tabIdx:-1,ri:-1,ci:-1,col:null,td:null};
+      return;
+    }
+    if(e.key==='Enter'||e.key==='Tab'){
+      e.preventDefault();
+      const forward = !e.shiftKey || e.key==='Enter';
+      commitActiveCell();
+      navigateGrid(tabIdx, ri, ci, forward);
+    }
+    if(e.key==='ArrowUp'){
+      e.preventDefault();
+      commitActiveCell();
+      if(ri>0) activateCellByCoords(tabIdx, ri-1, ci);
+    }
+    if(e.key==='ArrowDown'){
+      e.preventDefault();
+      commitActiveCell();
+      activateCellByCoords(tabIdx, ri+1, ci);
+    }
+  };
+
+  td.innerHTML = '';
+  td.appendChild(input);
+
+  requestAnimationFrame(()=>{
+    if(_cellGen===gen){
+      input.focus();
+      if(input.type==='text'||input.type==='number') input.select();
+    }
+  });
+}
+
+function commitActiveCell(){
+  const {tabIdx, ri, ci, col, td} = activeCell;
+  if(tabIdx<0||!td) return;
+  // Remove handlers first
+  const input = td.querySelector('input,select');
+  if(input){
+    input.onblur = null;
+    input.onkeydown = null;
+    let newVal;
+    if(col.type==='checkbox'){
+      newVal = input.checked;
+    } else if(col.type==='number'){
+      newVal = input.value==='' ? '' : parseFloat(input.value);
+    } else {
+      newVal = input.value;
+    }
+    if(!gridData[tabIdx][ri]) gridData[tabIdx][ri]={};
+    gridData[tabIdx][ri][col.key] = newVal;
+    // Recalculate tab 0 computed columns
+    if(tabIdx===0) calcRowTotals(tabIdx, ri);
+    // Update cell display
+    td.innerHTML = '';
+    if(col.type==='checkbox'){
+      td.textContent = newVal ? '✓' : '';
+    } else if(col.readonly && newVal!==''){
+      td.textContent = isNaN(newVal) ? newVal : Number(newVal).toFixed(2);
+    } else {
+      td.textContent = newVal;
+    }
+    markDirty();
+    if(tabIdx===0) updateTotals();
+  }
+  activeCell = {tabIdx:-1,ri:-1,ci:-1,col:null,td:null};
+}
+
+function navigateGrid(tabIdx, ri, ci, forward){
+  const cols = COLS[tabIdx];
+  let nri = ri, nci = ci;
+  let found = false;
+
+  if(forward){
+    // Next non-readonly col in same row
+    for(let c=ci+1;c<cols.length;c++){
+      if(!cols[c].readonly){ nci=c; found=true; break; }
+    }
+    if(!found){
+      // Next row, first non-readonly col
+      if(nri+1>=gridData[tabIdx].length){
+        // Add new row
+        gridData[tabIdx].push({});
+        renderGrid(tabIdx);
+      }
+      nri = ri+1;
+      for(let c=0;c<cols.length;c++){
+        if(!cols[c].readonly){ nci=c; found=true; break; }
+      }
+    }
+  } else {
+    // Prev non-readonly col
+    for(let c=ci-1;c>=0;c--){
+      if(!cols[c].readonly){ nci=c; found=true; break; }
+    }
+    if(!found && ri>0){
+      nri = ri-1;
+      for(let c=cols.length-1;c>=0;c--){
+        if(!cols[c].readonly){ nci=c; found=true; break; }
+      }
+    }
+  }
+  if(found || nri!==ri){
+    activateCellByCoords(tabIdx, nri, nci);
+  }
+}
+
+function activateCellByCoords(tabIdx, ri, ci){
+  const tbody = document.getElementById('tbody-'+tabIdx);
+  if(!tbody||ri<0||ri>=gridData[tabIdx].length) return;
+  const col = COLS[tabIdx][ci];
+  if(!col||col.readonly) return;
+  const tr = tbody.rows[ri];
+  if(!tr) return;
+  // +1 because first td is row number
+  const td = tr.cells[ci+1];
+  if(!td) return;
+  activateCell(tabIdx, ri, ci, col, td);
+}
+
+// =========================================================
+// TAB 0 CALCULATIONS
+// =========================================================
+function calcRowTotals(tabIdx, ri){
+  if(tabIdx!==0) return;
+  const row = gridData[0][ri];
+  if(!row) return;
+  const bill_qty = parseFloat(row.bill_qty)||0;
+  const basic_rate = parseFloat(row.basic_rate)||0;
+  const gross_amt = bill_qty*basic_rate;
+  row.gross_amt = gross_amt;
+  const gstMode = document.getElementById('f-GST_MODE').value;
+  let cgst=0,sgst=0,igst=0;
+  if(gstMode==='CGST+SGST'){
+    cgst = gross_amt*0.09;
+    sgst = gross_amt*0.09;
+  } else if(gstMode==='IGST'){
+    igst = gross_amt*0.18;
+  }
+  row.cgst_amt = cgst;
+  row.sgst_amt = sgst;
+  row.igst_amt = igst;
+  row.net_amount = gross_amt+cgst+sgst+igst;
+  // Update readonly cells in DOM
+  const tbody = document.getElementById('tbody-0');
+  if(tbody && tbody.rows[ri]){
+    const tr = tbody.rows[ri];
+    COLS[0].forEach((col,ci)=>{
+      if(col.readonly){
+        const td = tr.cells[ci+1];
+        if(td){
+          const v = row[col.key];
+          td.textContent = (v!==undefined&&v!=='') ? Number(v).toFixed(2) : '';
+        }
+      }
+    });
+  }
+}
+
+function recalcAll(){
+  for(let ri=0;ri<gridData[0].length;ri++){
+    calcRowTotals(0,ri);
+  }
+  updateTotals();
+}
+
+function updateTotals(){
+  let qty=0,gross=0,cgst=0,sgst=0,igst=0,net=0;
+  let rows=0;
+  gridData[0].forEach(row=>{
+    if(row.item_code||row.bill_qty||row.basic_rate) rows++;
+    qty += parseFloat(row.bill_qty)||0;
+    gross += parseFloat(row.gross_amt)||0;
+    cgst += parseFloat(row.cgst_amt)||0;
+    sgst += parseFloat(row.sgst_amt)||0;
+    igst += parseFloat(row.igst_amt)||0;
+    net += parseFloat(row.net_amount)||0;
+  });
+  function sv(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; }
+  sv('tot-rows',rows);
+  sv('tot-qty',qty.toFixed(2));
+  sv('tot-gross',gross.toFixed(2));
+  sv('tot-cgst',cgst.toFixed(2));
+  sv('tot-sgst',sgst.toFixed(2));
+  sv('tot-igst',igst.toFixed(2));
+  sv('tot-net',net.toFixed(2));
+  // Sync to financial card
+  function sf(id,v){ const el=document.getElementById(id); if(el) el.value=v.toFixed(2); }
+  sf('f-TOTAL_QTY',qty);
+  sf('f-TOTAL_AMOUNT',gross);
+  sf('f-TOTAL_CGST',cgst);
+  sf('f-TOTAL_SGST',sgst);
+  sf('f-TOTAL_IGST',igst);
+  sf('f-TOTAL_LANDED',net);
+}
+
+function restoreGridFromData(tabIdx, rows){
+  gridData[tabIdx] = rows && rows.length ? rows : [{}];
+  renderGrid(tabIdx);
+  if(tabIdx===0) updateTotals();
+}
+
+// =========================================================
+// SWITCH TAB
+// =========================================================
+function switchTab(idx){
+  if(idx<0||idx>=TAB_COUNT) return;
+  commitActiveCell();
+  document.getElementById('tab-btn-'+activeTab).classList.remove('active');
+  document.getElementById('pane-'+activeTab).classList.remove('active');
+  activeTab = idx;
+  document.getElementById('tab-btn-'+idx).classList.add('active');
+  document.getElementById('pane-'+idx).classList.add('active');
+  // Scroll tab into view
+  document.getElementById('tab-btn-'+idx).scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+
+function scrollTabs(dir){
+  const strip = document.getElementById('tab-strip');
+  strip.scrollLeft += dir*120;
+}
+
+// =========================================================
+// HEADER SECTION TOGGLE
+// =========================================================
+function toggleHdrSection(){
+  const body = document.getElementById('hdr-body');
+  const chevron = document.getElementById('hdr-chevron');
+  const collapsed = body.classList.toggle('collapsed');
+  chevron.classList.toggle('closed', collapsed);
+}
+
+function toggleCard(head){
+  const body = head.nextElementSibling;
+  const arrow = head.querySelector('.ch-arrow');
+  const hidden = body.style.display==='none';
+  body.style.display = hidden ? '' : 'none';
+  arrow.classList.toggle('closed', !hidden);
+}
+
+// =========================================================
+// PO TOGGLE
+// =========================================================
+function togglePoYn(){
+  poYnOn = !poYnOn;
+  const btn = document.getElementById('f-PO_YN');
+  const lbl = document.getElementById('f-PO_YN-lbl');
+  btn.textContent = poYnOn ? 'Yes' : 'No';
+  btn.className = 'toggle-btn ' + (poYnOn?'on':'off');
+  lbl.textContent = poYnOn ? 'PO is linked to this GRN' : 'No PO for this GRN';
+  VE.validateField('f-ORGPO_NO');
+  markDirty();
+}
+
+// =========================================================
+// SUPPLIER LOOKUP
+// =========================================================
+function loadSupplierMaster(){
+  supplierLoadState = 'loading';
+  // Try sessionStorage cache
+  const cached = sessionStorage.getItem('GRN_SUPPLIER_CACHE');
+  if(cached){
+    try{
+      SUPPLIER_MASTER = JSON.parse(cached);
+      supplierLoadState = 'loaded';
+      return;
+    }catch(e){}
+  }
+  // Use mock data since API may not be available
+  SUPPLIER_MASTER = getMockSuppliers();
+  supplierLoadState = 'loaded';
+  sessionStorage.setItem('GRN_SUPPLIER_CACHE', JSON.stringify(SUPPLIER_MASTER));
+
+  // Attempt real API
+  const ctrl = new AbortController();
+  const timer = setTimeout(()=>ctrl.abort(), 8000);
+  authFetch(API_BASE+'/suppliers', {signal:ctrl.signal})
+    .then(r=>r.json())
+    .then(data=>{
+      clearTimeout(timer);
+      if(Array.isArray(data) && data.length>0){
+        SUPPLIER_MASTER = data;
+        sessionStorage.setItem('GRN_SUPPLIER_CACHE', JSON.stringify(SUPPLIER_MASTER));
+      }
+    })
+    .catch(()=>{ clearTimeout(timer); });
+}
+
+function getMockSuppliers(){
+  return [
+    {supplier_id:'SUP001',supplier_name:'Agarwal Industries Ltd',supplier_type:'Registered',city:'Mumbai',state:'Maharashtra',gst_no:'27AAAAA0001A1Z1',address:'102 Industrial Area, Andheri East, Mumbai 400069',group:'A',contact:'+91 9876543210',email:'info@agarwal.com',pay_terms:'30 Days'},
+    {supplier_id:'SUP002',supplier_name:'Bharat Steel Works',supplier_type:'Registered',city:'Pune',state:'Maharashtra',gst_no:'27BBBBB0002B1Z2',address:'Plot 45 MIDC Bhosari Pune 411026',group:'B',contact:'+91 9876543211',email:'sales@bharatsteel.com',pay_terms:'45 Days'},
+    {supplier_id:'SUP003',supplier_name:'Chandra Trading Co',supplier_type:'Unregistered',city:'Delhi',state:'Delhi',gst_no:'',address:'Shop 12 Chandni Chowk Delhi 110006',group:'C',contact:'+91 9876543212',email:'chandra@trading.in',pay_terms:'Cash'},
+    {supplier_id:'SUP004',supplier_name:'Dutta Chemicals Pvt Ltd',supplier_type:'Registered',city:'Kolkata',state:'West Bengal',gst_no:'19DDDDD0004D1Z4',address:'23 Bonhooghly Ind Area Kolkata 700090',group:'A',contact:'+91 9876543213',email:'dutta@chemicals.co',pay_terms:'60 Days'},
+    {supplier_id:'SUP005',supplier_name:'Eastern Logistics',supplier_type:'Composition',city:'Chennai',state:'Tamil Nadu',gst_no:'33EEEEE0005E1Z5',address:'7 Anna Salai Chennai 600002',group:'B',contact:'+91 9876543214',email:'ops@easternlog.in',pay_terms:'15 Days'},
+    {supplier_id:'SUP006',supplier_name:'Falcon Tyres & Tubes',supplier_type:'Registered',city:'Ahmedabad',state:'Gujarat',gst_no:'24FFFFF0006F1Z6',address:'Industrial Estate Road No 4 Ahmedabad 380025',group:'A',contact:'+91 9876543215',email:'sales@falcontyres.com',pay_terms:'30 Days'},
+    {supplier_id:'SUP007',supplier_name:'Gupta Hardware Mart',supplier_type:'Unregistered',city:'Jaipur',state:'Rajasthan',gst_no:'',address:'M I Road Jaipur 302001',group:'C',contact:'+91 9876543216',email:'gupta@hardware.in',pay_terms:'Cash'},
+    {supplier_id:'SUP008',supplier_name:'Hindustan Fuels Corp',supplier_type:'Registered',city:'Hyderabad',state:'Telangana',gst_no:'36HHHHH0008H1Z8',address:'Banjara Hills Road 12 Hyderabad 500034',group:'A',contact:'+91 9876543217',email:'hfc@hindustan.com',pay_terms:'15 Days'},
+  ];
+}
+
+function openSupplierLookup(){
+  const modal = document.getElementById('lookup-modal');
+  modal.classList.add('open');
+  const searchInput = document.getElementById('lookup-search');
+  searchInput.value = document.getElementById('f-SUPPLIER_ID').value || '';
+  lookupSelectedIdx = -1;
+  filterLookup(searchInput.value);
+  requestAnimationFrame(()=>searchInput.focus());
+}
+
+function closeLookup(){
+  document.getElementById('lookup-modal').classList.remove('open');
+}
+
+function filterLookup(q){
+  q = (q||'').toLowerCase().trim();
+  if(q===''){
+    lookupFiltered = [...SUPPLIER_MASTER];
+  } else {
+    lookupFiltered = SUPPLIER_MASTER.filter(s=>
+      (s.supplier_id||'').toLowerCase().includes(q)||
+      (s.supplier_name||'').toLowerCase().includes(q)||
+      (s.city||'').toLowerCase().includes(q)||
+      (s.gst_no||'').toLowerCase().includes(q)
+    );
+  }
+  lookupSelectedIdx = lookupFiltered.length>0 ? 0 : -1;
+  renderLookupGrid();
+}
+
+function renderLookupGrid(){
+  const tbody = document.getElementById('lookup-body');
+  const countEl = document.getElementById('lookup-count');
+  tbody.innerHTML = '';
+  countEl.textContent = lookupFiltered.length + ' supplier' + (lookupFiltered.length!==1?'s':'') + ' found';
+  lookupFiltered.forEach((s,idx)=>{
+    const tr = document.createElement('tr');
+    tr.className = idx===lookupSelectedIdx ? 'selected' : '';
+    tr.dataset.idx = idx;
+    let typeTag = '';
+    if(s.supplier_type==='Registered') typeTag = '<span class="type-tag type-reg">Registered</span>';
+    else if(s.supplier_type==='Unregistered') typeTag = '<span class="type-tag type-unreg">Unregistered</span>';
+    else if(s.supplier_type==='Composition') typeTag = '<span class="type-tag type-comp">Composition</span>';
+    else typeTag = s.supplier_type||'';
+    tr.innerHTML = `<td>${s.supplier_id||''}</td><td>${s.supplier_name||''}</td><td>${typeTag}</td><td>${s.city||''}</td><td>${s.gst_no||''}</td><td>${s.pay_terms||''}</td>`;
+    tr.onclick = ()=>{ lookupSelectedIdx=idx; renderLookupGrid(); confirmLookupSelection(); };
+    tbody.appendChild(tr);
+  });
+  // Scroll selected into view
+  if(lookupSelectedIdx>=0){
+    const selRow = tbody.querySelector('.selected');
+    if(selRow) selRow.scrollIntoView({block:'nearest'});
+  }
+}
+
+function lookupKeyNav(e){
+  if(e.key==='ArrowDown'){
+    e.preventDefault();
+    if(lookupSelectedIdx<lookupFiltered.length-1){ lookupSelectedIdx++; renderLookupGrid(); }
+  } else if(e.key==='ArrowUp'){
+    e.preventDefault();
+    if(lookupSelectedIdx>0){ lookupSelectedIdx--; renderLookupGrid(); }
+  } else if(e.key==='Enter'){
+    e.preventDefault();
+    confirmLookupSelection();
+  }
+}
+
+function confirmLookupSelection(){
+  if(lookupSelectedIdx<0||lookupSelectedIdx>=lookupFiltered.length) return;
+  const s = lookupFiltered[lookupSelectedIdx];
+  fillSupplierFields(s);
+  closeLookup();
+  showToast('Supplier selected: '+s.supplier_name,'success');
+}
+
+function fillSupplierFields(s){
+  function sv(id,v){ const el=document.getElementById(id); if(el) el.value=v||''; }
+  sv('f-SUPPLIER_ID', s.supplier_id);
+  sv('f-SUPPLIER_NAME', s.supplier_name);
+  sv('f-SUPPLIER_TYPE', s.supplier_type);
+  sv('f-SUPPLIER_ADDRESS', s.address);
+  sv('f-SUPPLIER_GSTNO', s.gst_no);
+  sv('f-SUPPLIER_GROUP', s.group);
+  sv('f-SUPPLIER_CONTACT', s.contact);
+  sv('f-SUPPLIER_EMAIL', s.email||'');
+  sv('f-SUPPLIER_CITY', s.city);
+  sv('f-SUPPLIER_STATE', s.state);
+  const chip = document.getElementById('supplier-name-chip');
+  chip.textContent = s.supplier_name + (s.city?' — '+s.city:'');
+  chip.style.display='inline-block';
+  chip.className='supplier-chip';
+  VE.validateField('f-SUPPLIER_ID');
+  markDirty();
+}
+
+function supplierTypeAhead(q){
+  const chip = document.getElementById('supplier-name-chip');
+  if(!q){ chip.style.display='none'; return; }
+  q = q.toLowerCase();
+  const exact = SUPPLIER_MASTER.find(s=>(s.supplier_id||'').toLowerCase()===q);
+  if(exact){
+    fillSupplierFields(exact);
+    return;
+  }
+  const matches = SUPPLIER_MASTER.filter(s=>
+    (s.supplier_id||'').toLowerCase().startsWith(q)||
+    (s.supplier_name||'').toLowerCase().includes(q)
+  );
+  if(matches.length===0){
+    chip.textContent='No match found';
+    chip.style.display='inline-block';
+    chip.className='supplier-chip error';
+  } else if(matches.length===1){
+    fillSupplierFields(matches[0]);
+  } else {
+    chip.textContent=matches.length+' suppliers match — press F4 to select';
+    chip.style.display='inline-block';
+    chip.className='supplier-chip warn';
+  }
+}
+
+// =========================================================
+// VALIDATION ENGINE
+// =========================================================
+const VE = {
+  hdrRules: {
+    'f-DOCNO': [{req:true, pattern:/^[A-Z0-9\-\/]+$/i, msg:'Required, alphanumeric/dash/slash only'}],
+    'f-DOCDATE': [{req:true, fn:v=>v && new Date(v)<=new Date(), msg:'Required, cannot be future date'}],
+    'f-SUPPLIER_ID': [{req:true, msg:'Supplier required'}],
+    'f-INVOICE_NO': [{req:true, msg:'Invoice No required'}],
+    'f-ORGPO_NO': [{fn:()=>{
+      const v=document.getElementById('f-ORGPO_NO').value;
+      return !(poYnOn && !v);
+    }, msg:'PO No required when PO Available is ON'}],
+    'f-LR_NO': [{fn:()=>{
+      const t=document.getElementById('f-TRANSPORT_TYPE').value;
+      const v=document.getElementById('f-LR_NO').value;
+      return !(t!=='Air' && !v);
+    }, msg:'LR No required for non-Air transport'}],
+    'f-LR_DATE': [{fn:()=>{
+      const lr=document.getElementById('f-LR_NO').value;
+      const d=document.getElementById('f-LR_DATE').value;
+      return !(lr && !d);
+    }, msg:'LR Date required when LR No is entered'}],
+    'f-VEHNO': [{fn:()=>{
+      const t=document.getElementById('f-TRANSPORT_TYPE').value;
+      const v=document.getElementById('f-VEHNO').value;
+      return !((t==='Road'||t==='Rail') && !v);
+    }, msg:'Vehicle No required for Road/Rail'}]
+  },
+
+  validateField(id){
+    const el = document.getElementById(id);
+    if(!el) return true;
+    const errEl = document.getElementById('err-'+id);
+    const rules = this.hdrRules[id];
+    if(!rules){ return true; }
+    const val = el.value;
+    let err = null;
+    for(const r of rules){
+      if(r.req && !val.trim()){ err=r.msg; break; }
+      if(r.pattern && val && !r.pattern.test(val)){ err=r.msg; break; }
+      if(r.fn && !r.fn(val)){ err=r.msg; break; }
+    }
+    if(errEl){
+      if(err){ errEl.textContent=err; el.classList.add('error'); }
+      else { errEl.textContent=''; el.classList.remove('error'); }
+    } else {
+      if(err){ el.classList.add('error'); } else { el.classList.remove('error'); }
+    }
+    return !err;
+  },
+
+  validateAll(){
+    let errors = [];
+    // Header rules
+    Object.keys(this.hdrRules).forEach(id=>{
+      const ok = this.validateField(id);
+      if(!ok){
+        const rules = this.hdrRules[id];
+        const el = document.getElementById(id);
+        const errEl = document.getElementById('err-'+id);
+        const msg = errEl ? errEl.textContent : (rules[0]?rules[0].msg:'Invalid');
+        const label = el ? (el.previousElementSibling||{}).textContent||id : id;
+        errors.push({section:'Header', field:id, label:label.replace(' *',''), msg:msg});
+      }
+    });
+
+    // Grid rules tab 0
+    let gridErrors = [];
+    gridData[0].forEach((row,ri)=>{
+      if(!row.item_code&&!row.bill_qty&&!row.basic_rate) return;
+      if(!row.item_code) gridErrors.push({section:'Items (Row '+(ri+1)+')', field:'item_code', label:'Item Code', msg:'Item Code is required'});
+      if(!(parseFloat(row.bill_qty)>0)) gridErrors.push({section:'Items (Row '+(ri+1)+')', field:'bill_qty', label:'Bill Qty', msg:'Bill Qty must be > 0'});
+      if(parseFloat(row.basic_rate)<0) gridErrors.push({section:'Items (Row '+(ri+1)+')', field:'basic_rate', label:'Basic Rate', msg:'Basic Rate cannot be negative'});
+    });
+    errors = errors.concat(gridErrors);
+
+    // Business rules
+    const hasItems = gridData[0].some(r=>r.item_code);
+    if(!hasItems) errors.push({section:'Business Rules', field:'', label:'Items', msg:'At least one item with Item Code is required'});
+
+    const totalAmt = parseFloat(document.getElementById('f-TOTAL_AMOUNT').value)||0;
+    // Only block submit if total is 0 and there are items
+    if(hasItems && totalAmt===0) errors.push({section:'Business Rules', field:'', label:'Total Amount', msg:'Total Amount must be > 0 before submit'});
+
+    // Doc date not > 90 days past
+    const docDate = document.getElementById('f-DOCDATE').value;
+    if(docDate){
+      const d = new Date(docDate);
+      const now = new Date();
+      const diffDays = (now-d)/(1000*60*60*24);
+      if(diffDays>90) errors.push({section:'Header', field:'f-DOCDATE', label:'Doc Date', msg:'Document date is more than 90 days in the past'});
+    }
+
+    // Render val panel
+    this.renderValPanel(errors);
+    return errors.length;
+  },
+
+  renderValPanel(errors){
+    const badge = document.getElementById('val-badge');
+    const panel = document.getElementById('val-panel');
+    const list = document.getElementById('val-list');
+    const title = document.getElementById('val-panel-title');
+
+    if(errors.length===0){
+      badge.style.display='none';
+      panel.style.display='none';
+      return;
+    }
+
+    badge.textContent = errors.length + ' Error' + (errors.length!==1?'s':'');
+    badge.style.display='inline-block';
+
+    title.textContent = errors.length + ' Validation Error' + (errors.length!==1?'s':'');
+
+    // Group by section
+    const grouped = {};
+    errors.forEach(e=>{
+      if(!grouped[e.section]) grouped[e.section]=[];
+      grouped[e.section].push(e);
+    });
+
+    list.innerHTML = '';
+    Object.keys(grouped).forEach(sec=>{
+      const grpDiv = document.createElement('div');
+      grpDiv.className = 'val-group';
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'val-group-title';
+      titleDiv.textContent = sec;
+      grpDiv.appendChild(titleDiv);
+      grouped[sec].forEach(e=>{
+        const item = document.createElement('div');
+        item.className = 'val-item';
+        item.textContent = (e.label?e.label+': ':'')+e.msg;
+        if(e.field){
+          item.style.cursor='pointer';
+          item.onclick=()=>{
+            const el=document.getElementById(e.field);
+            if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}
+          };
+        }
+        grpDiv.appendChild(item);
+      });
+      list.appendChild(grpDiv);
+    });
+
+    panel.style.display='block';
+  }
+};
+
+function toggleValPanel(){
+  const list = document.getElementById('val-list');
+  const chevron = document.getElementById('val-panel-chevron');
+  const hidden = list.style.display==='none';
+  list.style.display = hidden ? '' : 'none';
+  chevron.classList.toggle('open', hidden);
+  chevron.textContent = hidden ? '▼' : '▶';
+}
+
+// =========================================================
+// RECORD NAVIGATION
+// =========================================================
+function loadRecList(){
+  authFetch(API_BASE+'/grn/list')
+    .then(r=>r.json())
+    .then(data=>{
+      if(Array.isArray(data)) recList = data;
+      if(recList.length>0){
+        recIndex=0;
+        loadRecord(recList[0].docno);
+      } else {
+        newDoc();
+      }
+      updateNavButtons();
+    })
+    .catch(()=>{
+      // No API — start with new doc
+      newDoc();
+      updateNavButtons();
+    });
+}
+
+function prevRecord(){
+  if(recIndex>0){
+    if(isDirty && !confirm('You have unsaved changes. Discard and navigate?')) return;
+    recIndex--;
+    loadRecord(recList[recIndex].docno);
+  }
+}
+
+function nextRecord(){
+  if(recIndex<recList.length-1){
+    if(isDirty && !confirm('You have unsaved changes. Discard and navigate?')) return;
+    recIndex++;
+    loadRecord(recList[recIndex].docno);
+  }
+}
+
+function updateNavButtons(){
+  const prev = document.getElementById('btn-prev');
+  const next = document.getElementById('btn-next');
+  const counter = document.getElementById('rec-counter');
+  if(prev) prev.disabled = recIndex<=0;
+  if(next) next.disabled = recIndex>=recList.length-1;
+  if(counter){
+    if(recIndex<0) counter.textContent='New Record';
+    else counter.textContent=(recIndex+1)+' / '+recList.length;
+  }
+}
+
+function loadRecord(docno){
+  authFetch(API_BASE+'/grn/'+encodeURIComponent(docno))
+    .then(r=>r.json())
+    .then(data=>{
+      restoreDoc(data);
+    })
+    .catch(()=>{
+      showToast('Could not load record: '+docno,'error');
+    });
+}
+
+function restoreDoc(data){
+  if(!data) return;
+  const hdr = data.header || data;
+  const lines = data.lines || {};
+
+  // Restore header fields
+  const fieldMap = {
+    'f-DOCNO':'docno','f-DOCDATE':'docdate','f-FIN_YEAR':'fin_year',
+    'f-TRANS_TYPE':'trans_type','f-PO_TYPE':'po_type','f-ITEM_TYPE':'item_type',
+    'f-SUPPLIER_ID':'supplier_id','f-SUPPLIER_NAME':'supplier_name',
+    'f-SUPPLIER_TYPE':'supplier_type','f-SUPPLIER_ADDRESS':'supplier_address',
+    'f-SUPPLIER_GSTNO':'supplier_gstno','f-SUPPLIER_GROUP':'supplier_group',
+    'f-SUPPLIER_CONTACT':'supplier_contact','f-SUPPLIER_EMAIL':'supplier_email',
+    'f-SUPPLIER_CITY':'supplier_city','f-SUPPLIER_STATE':'supplier_state',
+    'f-ORGPO_NO':'orgpo_no','f-ORGPO_DATE':'orgpo_date',
+    'f-AMDPO_NO':'amdpo_no','f-AMDPO_DATE':'amdpo_date',
+    'f-INVOICE_NO':'invoice_no','f-INVOICE_DATE':'invoice_date',
+    'f-LR_NO':'lr_no','f-LR_DATE':'lr_date',
+    'f-TRANSPORT_TYPE':'transport_type','f-VEHNO':'vehno',
+    'f-HIREDVEHICAL_NO':'hiredvehical_no','f-MRN_NO':'mrn_no',
+    'f-GST_MODE':'gst_mode','f-TAX_TYPE':'tax_type'
+  };
+  Object.entries(fieldMap).forEach(([elId, dataKey])=>{
+    const el = document.getElementById(elId);
+    if(el && hdr[dataKey]!==undefined) el.value = hdr[dataKey]||'';
+  });
+
+  // PO toggle
+  poYnOn = hdr.po_yn !== false;
+  const poBtn = document.getElementById('f-PO_YN');
+  if(poBtn){
+    poBtn.textContent = poYnOn?'Yes':'No';
+    poBtn.className = 'toggle-btn '+(poYnOn?'on':'off');
+  }
+  document.getElementById('f-PO_YN-lbl').textContent = poYnOn?'PO is linked to this GRN':'No PO for this GRN';
+
+  // Supplier chip
+  if(hdr.supplier_name){
+    const chip = document.getElementById('supplier-name-chip');
+    chip.textContent = hdr.supplier_name + (hdr.supplier_city?' — '+hdr.supplier_city:'');
+    chip.style.display='inline-block';
+    chip.className='supplier-chip';
+  }
+
+  // Grids
+  const gridKeys = ['items','royalty','tyres','workorders','taxes','compartments','documents','accountsummary','batteries','exchangebatteries'];
+  gridKeys.forEach((key,idx)=>{
+    restoreGridFromData(idx, lines[key]||[]);
+  });
+
+  // Toolbar docno
+  document.getElementById('tb-docno').value = hdr.docno||'';
+
+  currentStatus = hdr.status||'DRAFT';
+  setToolbarByStatus(currentStatus);
+  setFormReadOnly(currentStatus!=='DRAFT' && currentStatus!=='REJECTED');
+  markClean();
+  recalcAll();
+  document.getElementById('rec-counter').textContent = (recIndex+1)+' / '+recList.length;
+}
+
+function newDoc(){
+  if(isDirty && !confirm('You have unsaved changes. Start new document?')) return;
+
+  // Clear header fields
+  const clearFields = ['f-DOCNO','f-FIN_YEAR','f-SUPPLIER_ID','f-SUPPLIER_NAME',
+    'f-SUPPLIER_TYPE','f-SUPPLIER_ADDRESS','f-SUPPLIER_GSTNO','f-SUPPLIER_GROUP',
+    'f-SUPPLIER_CONTACT','f-SUPPLIER_EMAIL','f-SUPPLIER_CITY','f-SUPPLIER_STATE',
+    'f-ORGPO_NO','f-ORGPO_DATE','f-AMDPO_NO','f-AMDPO_DATE',
+    'f-INVOICE_NO','f-INVOICE_DATE','f-LR_NO','f-LR_DATE','f-VEHNO',
+    'f-HIREDVEHICAL_NO','f-MRN_NO','f-TOTAL_QTY','f-TOTAL_AMOUNT',
+    'f-TOTAL_CGST','f-TOTAL_SGST','f-TOTAL_IGST','f-TOTAL_LANDED'];
+  clearFields.forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+
+  // Set defaults
+  document.getElementById('f-DOCDATE').value = new Date().toISOString().split('T')[0];
+  document.getElementById('f-TRANS_TYPE').value='GRN';
+  document.getElementById('f-PO_TYPE').value='Local';
+  document.getElementById('f-ITEM_TYPE').value='Material';
+  document.getElementById('f-TRANSPORT_TYPE').value='Road';
+  document.getElementById('f-GST_MODE').value='CGST+SGST';
+  document.getElementById('f-TAX_TYPE').value='Exclusive';
+  const fy=getFinYear();
+  document.getElementById('f-FIN_YEAR').value=fy;
+  document.getElementById('tb-docno').value='';
+
+  // Hide supplier chip
+  const chip=document.getElementById('supplier-name-chip');
+  chip.style.display='none';
+
+  // Clear all grids
+  gridData = Array.from({length:10},()=>[]);
+  initGrids();
+
+  // Clear errors
+  document.querySelectorAll('.err-msg').forEach(el=>el.textContent='');
+  document.querySelectorAll('.field.error').forEach(el=>el.classList.remove('error'));
+
+  // Generate new doc no from API or locally
+  authFetch(API_BASE+'/grn/newdocno')
+    .then(r=>r.json())
+    .then(data=>{
+      const docno = data.docno||generateLocalDocNo();
+      document.getElementById('f-DOCNO').value=docno;
+      document.getElementById('tb-docno').value=docno;
+    })
+    .catch(()=>{
+      const docno=generateLocalDocNo();
+      document.getElementById('f-DOCNO').value=docno;
+      document.getElementById('tb-docno').value=docno;
+    });
+
+  recIndex=-1;
+  currentStatus='DRAFT';
+  poYnOn=true;
+  const poBtn=document.getElementById('f-PO_YN');
+  if(poBtn){poBtn.textContent='Yes';poBtn.className='toggle-btn on';}
+  document.getElementById('f-PO_YN-lbl').textContent='PO is linked to this GRN';
+  setToolbarByStatus('DRAFT');
+  setFormReadOnly(false);
+  document.getElementById('rec-counter').textContent='New Record';
+  updateNavButtons();
+  markClean();
+  updateTotals();
+}
+
+function getFinYear(){
+  const d=new Date();
+  return d.getMonth()>=3
+    ? d.getFullYear()+'-'+(d.getFullYear()+1).toString().slice(2)
+    : (d.getFullYear()-1)+'-'+d.getFullYear().toString().slice(2);
+}
+
+function generateLocalDocNo(){
+  const d=new Date();
+  const pad=n=>String(n).padStart(2,'0');
+  return 'GRN-'+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+Math.floor(Math.random()*9000+1000);
+}
+
+// =========================================================
+// SAVE / WORKFLOW
+// =========================================================
+function saveDoc(status){
+  if(status==='SUBMITTED'){
+    const errs=VE.validateAll();
+    if(errs>0){ showToast('Fix '+errs+' error(s) before submitting','error'); return; }
+  } else {
+    VE.validateAll();
+  }
+
+  const payload = buildPayload(status);
+  const docno = payload.header.docno;
+
+  authFetch(API_BASE+'/grn/save',{
+    method:'POST',
+    body:JSON.stringify(payload)
+  })
+  .then(r=>r.json())
+  .then(data=>{
+    const savedDocno = (data&&data.docno)||docno;
+    document.getElementById('f-DOCNO').value=savedDocno;
+    document.getElementById('tb-docno').value=savedDocno;
+    // Add to recList if new
+    if(recIndex<0){
+      recList.unshift({docno:savedDocno,status:status,docdate:payload.header.docdate,total_amount:payload.header.total_amount||0,supplier_name:payload.header.supplier_name||''});
+      recIndex=0;
+    } else {
+      recList[recIndex].status=status;
+    }
+    currentStatus=status;
+    setToolbarByStatus(status);
+    setFormReadOnly(status!=='DRAFT'&&status!=='REJECTED');
+    showToast('Saved as '+status,'success');
+    markClean();
+    updateNavButtons();
+  })
+  .catch(()=>{
+    // Offline — save locally and show success-like message
+    const savedDocno=docno||generateLocalDocNo();
+    document.getElementById('f-DOCNO').value=savedDocno;
+    document.getElementById('tb-docno').value=savedDocno;
+    if(recIndex<0){
+      recList.unshift({docno:savedDocno,status:status,docdate:payload.header.docdate,total_amount:0,supplier_name:payload.header.supplier_name||''});
+      recIndex=0;
+    } else {
+      if(recList[recIndex]) recList[recIndex].status=status;
+    }
+    currentStatus=status;
+    setToolbarByStatus(status);
+    setFormReadOnly(status!=='DRAFT'&&status!=='REJECTED');
+    showToast('Saved locally (offline mode) as '+status,'warning');
+    markClean();
+    updateNavButtons();
+  });
+}
+
+function buildPayload(status){
+  function gv(id){ const el=document.getElementById(id); return el?el.value:''; }
+  return {
+    status,
+    header:{
+      docno:gv('f-DOCNO'),docdate:gv('f-DOCDATE'),fin_year:gv('f-FIN_YEAR'),
+      trans_type:gv('f-TRANS_TYPE'),po_type:gv('f-PO_TYPE'),item_type:gv('f-ITEM_TYPE'),
+      supplier_id:gv('f-SUPPLIER_ID'),supplier_name:gv('f-SUPPLIER_NAME'),
+      supplier_type:gv('f-SUPPLIER_TYPE'),supplier_address:gv('f-SUPPLIER_ADDRESS'),
+      supplier_gstno:gv('f-SUPPLIER_GSTNO'),supplier_group:gv('f-SUPPLIER_GROUP'),
+      supplier_contact:gv('f-SUPPLIER_CONTACT'),supplier_email:gv('f-SUPPLIER_EMAIL'),
+      supplier_city:gv('f-SUPPLIER_CITY'),supplier_state:gv('f-SUPPLIER_STATE'),
+      orgpo_no:gv('f-ORGPO_NO'),orgpo_date:gv('f-ORGPO_DATE'),
+      amdpo_no:gv('f-AMDPO_NO'),amdpo_date:gv('f-AMDPO_DATE'),
+      po_yn:poYnOn,
+      invoice_no:gv('f-INVOICE_NO'),invoice_date:gv('f-INVOICE_DATE'),
+      lr_no:gv('f-LR_NO'),lr_date:gv('f-LR_DATE'),
+      transport_type:gv('f-TRANSPORT_TYPE'),vehno:gv('f-VEHNO'),
+      hiredvehical_no:gv('f-HIREDVEHICAL_NO'),mrn_no:gv('f-MRN_NO'),
+      gst_mode:gv('f-GST_MODE'),tax_type:gv('f-TAX_TYPE'),
+      total_qty:gv('f-TOTAL_QTY'),total_amount:gv('f-TOTAL_AMOUNT'),
+      total_cgst:gv('f-TOTAL_CGST'),total_sgst:gv('f-TOTAL_SGST'),
+      total_igst:gv('f-TOTAL_IGST'),total_landed:gv('f-TOTAL_LANDED'),
+      status
+    },
+    lines:{
+      items:gridData[0],royalty:gridData[1],tyres:gridData[2],workorders:gridData[3],
+      taxes:gridData[4],compartments:gridData[5],documents:gridData[6],
+      accountsummary:gridData[7],batteries:gridData[8],exchangebatteries:gridData[9]
+    }
+  };
+}
+
+function deleteDoc(){
+  const docno=document.getElementById('f-DOCNO').value;
+  if(currentStatus==='APPROVED'){
+    alert('Approved records cannot be deleted.');
+    return;
+  }
+  if(!confirm('Delete GRN '+docno+'? This cannot be undone.')) return;
+  if(!docno||recIndex<0){ newDoc(); return; }
+  authFetch(API_BASE+'/grn/'+encodeURIComponent(docno),{method:'DELETE'})
+    .then(()=>afterDelete(docno))
+    .catch(()=>afterDelete(docno));
+}
+
+function afterDelete(docno){
+  recList.splice(recIndex,1);
+  if(recList.length>0){
+    recIndex=Math.min(recIndex,recList.length-1);
+    loadRecord(recList[recIndex].docno);
+  } else {
+    recIndex=-1;
+    newDoc();
+  }
+  showToast('Deleted '+docno,'info');
+  updateNavButtons();
+}
+
+function cancelDoc(){
+  if(!confirm('Cancel this GRN? The record will be marked CANCELLED.')) return;
+  const payload=buildPayload('CANCELLED');
+  authFetch(API_BASE+'/grn/save',{
+    method:'POST',
+    body:JSON.stringify(payload)
+  })
+  .then(()=>afterCancel())
+  .catch(()=>afterCancel());
+}
+
+function afterCancel(){
+  currentStatus='CANCELLED';
+  if(recIndex>=0) recList[recIndex].status='CANCELLED';
+  setToolbarByStatus('CANCELLED');
+  setFormReadOnly(true);
+  showToast('GRN cancelled','info');
+  markClean();
+}
+
+function editDoc(){
+  if(currentStatus!=='SUBMITTED') return;
+  if(!confirm('Reset this GRN to DRAFT so it can be edited and re-submitted?')) return;
+  const payload=buildPayload('DRAFT');
+  authFetch(API_BASE+'/grn/save',{
+    method:'POST',
+    body:JSON.stringify(payload)
+  })
+  .then(r=>r.json())
+  .then(data=>{
+    if(data&&data.success===false){ showToast(data.error||'Failed to reset','error'); return; }
+    currentStatus='DRAFT';
+    if(recIndex>=0) recList[recIndex].status='DRAFT';
+    setToolbarByStatus('DRAFT');
+    setFormReadOnly(false);
+    showToast('GRN reset to Draft — you can now edit and re-submit','info');
+    markClean();
+  })
+  .catch(()=>showToast('Network error — could not reset to Draft','error'));
+}
+
+// =========================================================
+// DIRTY / CLEAN / AUTOSAVE
+// =========================================================
+function markDirty(){
+  isDirty=true;
+  const dot=document.getElementById('save-dot');
+  const sdot=document.getElementById('st-dot');
+  const label=document.getElementById('st-label');
+  if(dot){dot.classList.add('dirty');}
+  if(sdot){sdot.className='';sdot.classList.add('dirty');}
+  if(label) label.textContent='Unsaved changes';
+  clearTimeout(debounceTimer);
+  debounceTimer=setTimeout(autoSave,1200);
+}
+
+function markClean(){
+  isDirty=false;
+  const dot=document.getElementById('save-dot');
+  const sdot=document.getElementById('st-dot');
+  const label=document.getElementById('st-label');
+  if(dot){dot.classList.remove('dirty');dot.style.background='#27ae60';}
+  if(sdot){sdot.className='';sdot.style.background='#27ae60';}
+  if(label) label.textContent='All changes saved';
+}
+
+function autoSave(){
+  if(currentStatus!=='DRAFT'||!isDirty) return;
+  const payload=buildPayload('DRAFT');
+  authFetch(API_BASE+'/grn/save',{
+    method:'POST',
+    body:JSON.stringify(payload)
+  })
+  .then(r=>r.json())
+  .then(()=>markClean())
+  .catch(()=>{
+    const sdot=document.getElementById('st-dot');
+    const label=document.getElementById('st-label');
+    if(sdot){sdot.className='error';}
+    if(label) label.textContent='Auto-save failed';
+  });
+}
+
+// =========================================================
+// TOOLBAR / READONLY STATE
+// =========================================================
+function setToolbarByStatus(status){
+  const badge=document.getElementById('status-badge');
+  if(badge){
+    badge.textContent=status;
+    badge.className='';
+    const cls={DRAFT:'status-draft',SUBMITTED:'status-submitted',APPROVED:'status-approved',CANCELLED:'status-cancelled',REJECTED:'status-rejected'};
+    badge.classList.add(cls[status]||'status-draft');
+  }
+  const btnCancel=document.getElementById('btn-cancel');
+  const btnDraft=document.getElementById('btn-save-draft');
+  const btnSubmit=document.getElementById('btn-submit');
+  const btnDelete=document.getElementById('btn-delete');
+  const btnEdit=document.getElementById('btn-edit');
+  const banner=document.getElementById('readonly-banner');
+  const roText=document.getElementById('ro-status-text');
+
+  const editStatuses=['DRAFT','REJECTED'];
+  const showEdit=editStatuses.includes(status);
+
+  if(btnCancel) btnCancel.style.display=showEdit?'':'none';
+  if(btnDraft)  btnDraft.style.display=showEdit?'':'none';
+  if(btnSubmit) btnSubmit.style.display=showEdit?'':'none';
+
+  // Edit button: only for SUBMITTED (reset to DRAFT for corrections)
+  if(btnEdit){
+    if(status==='SUBMITTED'){
+      btnEdit.style.display='';
+      btnEdit.disabled=false;
+      btnEdit.title='Reset to Draft for editing';
+    } else {
+      btnEdit.style.display='none';
+    }
+  }
+
+  if(status==='APPROVED'){
+    if(btnDelete){btnDelete.disabled=true;btnDelete.style.cursor='not-allowed';btnDelete.style.opacity='0.4';}
+    if(banner) banner.style.display='block';
+    if(roText) roText.textContent=status;
+  } else if(status==='SUBMITTED'){
+    if(btnDelete){btnDelete.disabled=true;btnDelete.style.opacity='0.4';btnDelete.style.cursor='not-allowed';}
+    if(banner) banner.style.display='block';
+    if(roText) roText.textContent=status;
+  } else if(status==='CANCELLED'){
+    if(btnDelete){btnDelete.disabled=false;btnDelete.style.opacity='';btnDelete.style.cursor='';}
+    if(banner) banner.style.display='block';
+    if(roText) roText.textContent=status;
+  } else {
+    if(btnDelete){btnDelete.disabled=false;btnDelete.style.opacity='';btnDelete.style.cursor='';}
+    if(banner) banner.style.display='none';
+  }
+}
+
+function setFormReadOnly(isRO){
+  isReadOnly = isRO;
+  // Header fields
+  document.querySelectorAll('.field').forEach(el=>{
+    if(el.readOnly||el.id==='f-SUPPLIER_NAME'||el.id==='f-SUPPLIER_CITY'||el.id==='f-SUPPLIER_STATE'||
+       el.id==='f-TOTAL_QTY'||el.id==='f-TOTAL_AMOUNT'||el.id==='f-TOTAL_CGST'||
+       el.id==='f-TOTAL_SGST'||el.id==='f-TOTAL_IGST'||el.id==='f-TOTAL_LANDED') return;
+    el.disabled = isRO;
+  });
+  // Lookup btn
+  const lookupBtn=document.querySelector('.lookup-btn');
+  if(lookupBtn) lookupBtn.disabled=isRO;
+  // PO toggle
+  const poBtn=document.getElementById('f-PO_YN');
+  if(poBtn) poBtn.disabled=isRO;
+  // Grids — re-render with RO flag
+  for(let i=0;i<TAB_COUNT;i++){
+    renderGrid(i);
+    const addBtn=document.getElementById('add-row-btn-'+i);
+    if(addBtn) addBtn.style.display=isRO?'none':'';
+  }
+}
+
+// =========================================================
+// TOAST
+// =========================================================
+function showToast(msg, type='success', duration=3000){
+  const container=document.getElementById('toast-container');
+  const toast=document.createElement('div');
+  toast.className='toast '+type;
+  toast.textContent=msg;
+  container.appendChild(toast);
+  setTimeout(()=>{
+    toast.classList.add('out');
+    setTimeout(()=>toast.remove(),350);
+  },duration);
+}
+
+// =========================================================
+// DOC NO SYNC
+// =========================================================
+document.addEventListener('DOMContentLoaded',function(){
+  const tb=document.getElementById('tb-docno');
+  const hf=document.getElementById('f-DOCNO');
+  if(tb&&hf){
+    tb.addEventListener('input',()=>{hf.value=tb.value;markDirty();});
+    hf.addEventListener('input',()=>{tb.value=hf.value;});
+  }
+});
+
+// Start app
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

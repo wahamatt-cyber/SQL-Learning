@@ -1,0 +1,2416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRN Entry</title>
+<!-- SheetJS for Excel read/write -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#0070f2;--blue-dark:#0057c2;--blue-light:#e8f1fd;
+  --shell:#354a5e;--shell-dark:#223548;
+  --fiori-bg:#f7f7f7;--fiori-page:#ededed;
+  --gray-50:#f5f5f5;--gray-100:#e5e5e5;--gray-200:#c9cdd4;--gray-300:#a9b0bb;
+  --gray-400:#6d7785;--gray-700:#32363a;--gray-900:#1d2429;
+  --white:#ffffff;--amber:#e9730c;--green:#107e3e;--red:#bb0000;
+  --shadow:0 2px 6px rgba(0,0,0,0.15);--radius:4px;
+}
+html,body{height:100%;font-family:'72','Segoe UI','Arial',sans-serif;font-size:14px;color:var(--gray-700);background:var(--fiori-page)}
+
+/* ── SHELL BAR ── */
+#shell-bar{position:sticky;top:0;z-index:200;background:var(--shell);height:44px;display:flex;align-items:center;padding:0 16px;gap:0;box-shadow:0 2px 6px rgba(0,0,0,0.25)}
+#shell-bar .sb-logo{display:flex;align-items:center;gap:8px;padding-right:16px;border-right:1px solid rgba(255,255,255,0.2);margin-right:16px}
+#shell-bar .sb-logo svg{width:100px;height:26px}
+#shell-bar .sb-product{font-size:13px;color:rgba(255,255,255,0.85)}
+#shell-bar .sb-product strong{color:#fff;font-weight:700}
+#shell-bar .spacer{flex:1}
+#shell-bar .sb-right{display:flex;align-items:center;gap:12px}
+#shell-bar .sb-storage-label{font-size:11px;color:rgba(255,255,255,0.6);display:flex;align-items:center;gap:5px}
+#shell-bar .sb-storage-label .dot{width:7px;height:7px;border-radius:50%;background:#27ae60}
+#shell-bar .sb-storage-label .dot.unsaved{background:#e9730c}
+#shell-bar .sb-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#0070f2,#00b4d8);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+
+/* ── APP TOOLBAR ── */
+#toolbar{position:sticky;top:44px;z-index:100;background:var(--white);box-shadow:0 1px 4px rgba(0,0,0,0.1);display:flex;align-items:center;gap:8px;padding:0 16px;height:50px;border-bottom:1px solid var(--gray-100);flex-wrap:wrap}
+#toolbar .t-title{font-size:15px;font-weight:700;color:var(--gray-900);white-space:nowrap;display:flex;align-items:center;gap:8px}
+#toolbar .t-title::before{content:'';display:inline-block;width:3px;height:18px;background:var(--blue);border-radius:2px}
+#toolbar .t-docno{display:flex;align-items:center;gap:6px;margin-left:12px;padding-left:12px;border-left:1px solid var(--gray-100)}
+#toolbar .t-docno label{font-size:12px;color:var(--gray-400);white-space:nowrap;font-weight:600}
+#toolbar .t-docno input{height:32px;width:150px;border:1px solid var(--gray-200);border-radius:var(--radius);padding:0 8px;font-size:13px;background:var(--fiori-bg)}
+#toolbar .spacer{flex:1}
+.status-badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.status-draft{background:#fff3e0;color:var(--amber)}
+.status-saved{background:#e8f5e9;color:var(--green)}
+.status-cancelled{background:#ffebee;color:var(--red)}
+.btn{height:32px;padding:0 12px;border:none;border-radius:var(--radius);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s;white-space:nowrap}
+.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-dark)}
+.btn-ghost{background:transparent;color:var(--blue);border:1px solid var(--blue)}.btn-ghost:hover{background:var(--blue-light)}
+.btn-danger{background:transparent;color:var(--red);border:1px solid var(--red)}.btn-danger:hover{background:#ffebee}
+.btn-neutral{background:var(--gray-50);color:var(--gray-700);border:1px solid var(--gray-200)}.btn-neutral:hover{background:var(--gray-100)}
+.btn-excel{background:#1d6f42;color:#fff;border:none}.btn-excel:hover{background:#165934}
+.btn-import{background:#c55a11;color:#fff;border:none}.btn-import:hover{background:#9c4710}
+.btn-schema{background:#7b2d8b;color:#fff;border:none}.btn-schema:hover{background:#5e2169}
+.btn-sep{width:1px;height:22px;background:var(--gray-100);margin:0 2px}
+
+/* ── BREADCRUMB ── */
+#breadcrumb{background:var(--fiori-bg);border-bottom:1px solid var(--gray-100);padding:5px 20px;font-size:12px;color:var(--gray-400)}
+#breadcrumb a{color:var(--blue);text-decoration:none}#breadcrumb a:hover{text-decoration:underline}
+#breadcrumb span{margin:0 5px;color:var(--gray-300)}
+
+/* ── CONTENT ── */
+#content{padding:14px 20px;max-width:1700px;margin:0 auto}
+
+/* ── HEADER SECTION ── */
+#hdr-section{margin-bottom:12px}
+.hdr-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;padding:9px 14px;background:var(--shell);color:#fff;border-radius:var(--radius) var(--radius) 0 0;font-size:13px;font-weight:700;user-select:none;letter-spacing:.3px}
+.hdr-toggle:hover{background:var(--shell-dark)}
+.chevron{display:inline-block;transition:transform .2s;font-style:normal}
+.chevron.open{transform:rotate(0deg)}.chevron.closed{transform:rotate(-90deg)}
+.hdr-toggle .chevron{color:rgba(255,255,255,0.8)}
+#hdr-body{background:var(--fiori-bg);border:1px solid var(--gray-200);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+/* ── CARD PANELS ── */
+.card-panel{border-radius:var(--radius);overflow:hidden}
+.card-head{display:flex;align-items:center;gap:6px;padding:7px 12px;cursor:pointer;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;user-select:none;border-left:4px solid transparent}
+.card-panel:nth-child(1) .card-head{background:#e8f4fd;color:#0b5fa5;border-left-color:#1a7fd4}
+.card-panel:nth-child(1) .card-head:hover{background:#cde6f8}
+.card-panel:nth-child(1) .card-body{background:#f5fbff;border:1px solid #b3d9f5;border-top:none;border-radius:0 0 var(--radius) var(--radius)}
+.card-panel:nth-child(2) .card-head{background:#e8f8f0;color:#1a6b3c;border-left-color:#27a05a}
+.card-panel:nth-child(2) .card-head:hover{background:#c8efdb}
+.card-panel:nth-child(2) .card-body{background:#f4fdf7;border:1px solid #a8e0c0;border-top:none;border-radius:0 0 var(--radius) var(--radius)}
+.card-panel:nth-child(3) .card-head{background:#fef5e7;color:#8a4e00;border-left-color:#e07b00}
+.card-panel:nth-child(3) .card-head:hover{background:#fde8c2}
+.card-panel:nth-child(3) .card-body{background:#fffcf5;border:1px solid #f5d49a;border-top:none;border-radius:0 0 var(--radius) var(--radius)}
+.card-panel:nth-child(4) .card-head{background:#f3eeff;color:#5b2e9e;border-left-color:#7c45d4}
+.card-panel:nth-child(4) .card-head:hover{background:#e5d9fd}
+.card-panel:nth-child(4) .card-body{background:#faf7ff;border:1px solid #c9aff0;border-top:none;border-radius:0 0 var(--radius) var(--radius)}
+.card-panel:nth-child(5) .card-head{background:#fde9e9;color:#8b1a1a;border-left-color:#c0392b}
+.card-panel:nth-child(5) .card-head:hover{background:#f8cccc}
+.card-panel:nth-child(5) .card-body{background:#fff5f5;border:1px solid #f0b0b0;border-top:none;border-radius:0 0 var(--radius) var(--radius)}
+.card-body{padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.card-body.three-col{grid-template-columns:1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:2px}
+.field label{font-size:11px;color:var(--gray-400);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.field input,.field select{height:32px;border:1px solid var(--gray-200);border-radius:var(--radius);padding:0 8px;font-size:13px;font-family:inherit;width:100%;background:var(--white);transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,112,242,.15)}
+.field input.invalid{border-color:var(--red)!important;box-shadow:0 0 0 2px rgba(187,0,0,.12)!important}
+.field .toggle-row{display:flex;align-items:center;gap:8px;height:32px}
+.toggle-btn{width:44px;height:22px;border-radius:11px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle-btn.on{background:var(--blue)}.toggle-btn.off{background:var(--gray-200)}
+.toggle-btn::after{content:'';position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;transition:left .2s}
+.toggle-btn.on::after{left:25px}.toggle-btn.off::after{left:3px}
+.toggle-label{font-size:12px;color:var(--gray-400)}
+.field input[readonly]{background:#f0f0f0;color:var(--gray-400);cursor:default}
+
+/* ── TABS ── */
+#tabs-section{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);box-shadow:0 1px 3px rgba(0,0,0,0.06)}
+.tab-strip-wrapper{border-bottom:2px solid var(--gray-100)}
+.tab-strip-outer{display:flex;align-items:center}
+.tab-strip-scroll{flex:1;overflow:hidden}
+.tab-strip{display:flex;white-space:nowrap;padding:0 8px;transition:transform .2s}
+.tab-item{display:inline-flex;align-items:center;padding:11px 15px;cursor:pointer;font-size:13px;color:var(--gray-400);border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:color .15s}
+.tab-item:hover{color:var(--gray-700)}
+.tab-item.active{color:var(--blue);font-weight:700;border-bottom-color:var(--blue)}
+.tab-nav-btns{display:flex;gap:2px;padding:4px 6px;border-left:1px solid var(--gray-100)}
+.tab-nav-btn{width:28px;height:28px;border:1px solid var(--gray-200);border-radius:var(--radius);background:var(--white);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.tab-nav-btn:hover{background:var(--gray-50)}
+/* ── GRID ── */
+.tab-pane{display:none;padding:12px}
+.tab-pane.active{display:block}
+.grid-wrap{overflow-x:auto;border:1px solid var(--gray-100);border-radius:var(--radius);max-height:340px;overflow-y:auto}
+.data-grid{border-collapse:collapse;width:max-content;min-width:100%;font-size:12px}
+.data-grid thead tr th{background:#eef2f5;border:1px solid #d0d8df;padding:6px 8px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap;position:sticky;top:0;z-index:2;color:#354a5e}
+.data-grid th.col-row{width:42px;min-width:42px;text-align:center;position:sticky;left:0;z-index:3;background:#eef2f5}
+.data-grid th.col-act{width:40px;min-width:40px;text-align:center;position:sticky;right:0;z-index:3;background:#eef2f5}
+.data-grid tbody tr td{border:1px solid #e0e0e0;padding:0;height:33px;vertical-align:middle;background:var(--white)}
+.data-grid tbody tr:nth-child(even) td{background:#fafbfc}
+.data-grid tbody tr:hover td{background:#eef6ff}
+.data-grid tbody tr td.col-row{position:sticky;left:0;z-index:1;background:#f0f4f8;text-align:center;font-size:11px;color:var(--gray-400);font-weight:600}
+.data-grid tbody tr:nth-child(even) td.col-row{background:#e8edf2}
+.data-grid tbody tr:hover td.col-row{background:#cfe3fa}
+.data-grid tbody tr td.col-act{position:sticky;right:0;z-index:1;background:var(--white);text-align:center}
+.cell-val{padding:0 8px;min-height:33px;line-height:33px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cell-input{width:100%;height:33px;border:2px solid var(--blue);padding:0 6px;font-size:12px;font-family:inherit;background:#fffff0;outline:none}
+.cell-select{width:100%;height:33px;border:2px solid var(--blue);padding:0 4px;font-size:12px;font-family:inherit;background:#fffff0;outline:none}
+.cell-check{display:flex;align-items:center;justify-content:center;height:33px}
+.cell-check input[type=checkbox]{width:15px;height:15px;cursor:pointer;accent-color:var(--blue)}
+.trash-btn{background:none;border:none;cursor:pointer;color:var(--red);opacity:0;font-size:14px;padding:3px;border-radius:var(--radius);transition:opacity .15s}
+tr:hover .trash-btn{opacity:1}
+.trash-btn:hover{background:#ffebee}
+.add-row-btn{margin-top:8px;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:var(--white);border:1px dashed var(--blue);border-radius:var(--radius);color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}
+.add-row-btn:hover{background:var(--blue-light)}
+/* ── TOTALS ── */
+#totals-bar{display:flex;gap:20px;flex-wrap:wrap;padding:8px 14px;background:var(--gray-50);border-top:1px solid var(--gray-100);font-size:12px}
+.total-item{display:flex;gap:5px;align-items:center}
+.total-label{color:var(--gray-400);font-weight:600}
+.total-val{font-weight:700;color:var(--gray-900)}
+/* ── TOAST ── */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--gray-900);color:#fff;padding:10px 18px;border-radius:var(--radius);font-size:13px;z-index:9999;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;pointer-events:none;max-width:320px}
+#toast.show{opacity:1;transform:translateY(0)}
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:5000;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--white);border-radius:6px;width:90%;max-width:900px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,0.25)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--shell);color:#fff;border-radius:6px 6px 0 0}
+.modal-head h3{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1;padding:0 4px}
+.modal-close:hover{color:#ccc}
+.modal-body{flex:1;overflow-y:auto;padding:16px 18px}
+.modal-body pre{background:#1e1e2e;color:#cdd6f4;padding:14px;border-radius:4px;font-size:12px;line-height:1.6;overflow-x:auto;white-space:pre}
+.modal-body .schema-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.modal-body .schema-tab{padding:4px 10px;border:1px solid var(--gray-200);border-radius:12px;font-size:11px;cursor:pointer;background:var(--white);font-weight:600;color:var(--gray-400)}
+.modal-body .schema-tab.active{background:var(--shell);color:#fff;border-color:var(--shell)}
+.schema-block{display:none}.schema-block.active{display:block}
+/* ── HIDDEN FILE INPUT ── */
+#excel-import-input{display:none}
+/* ══════════════════════════════════════════
+   LOOKUP FIELD
+   ══════════════════════════════════════════ */
+.lookup-wrap{display:flex;gap:4px;align-items:center}
+.lookup-wrap input{flex:1;min-width:0}
+.lookup-btn{height:32px;min-width:32px;padding:0 8px;background:var(--shell);color:#fff;border:none;border-radius:var(--radius);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .15s;flex-shrink:0}
+.lookup-btn:hover{background:var(--shell-dark)}
+.lookup-btn:active{transform:scale(.96)}
+/* supplier name chip under the ID field */
+.supplier-chip{display:none;margin-top:3px;padding:3px 8px;background:#e8f4fd;border:1px solid #b3d9f5;border-radius:12px;font-size:11px;color:#0b5fa5;font-weight:700;width:fit-content;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.supplier-chip.visible{display:block}
+/* ── LOOKUP MODAL ── */
+#lookup-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:8000;align-items:flex-start;justify-content:center;padding-top:60px}
+#lookup-modal.open{display:flex}
+#lookup-box{background:var(--white);border-radius:6px;width:92%;max-width:860px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 12px 40px rgba(0,0,0,0.28);animation:slideDown .18s ease}
+@keyframes slideDown{from{transform:translateY(-18px);opacity:0}to{transform:translateY(0);opacity:1}}
+#lookup-head{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--shell);border-radius:6px 6px 0 0;color:#fff}
+#lookup-head h3{font-size:14px;font-weight:700;flex:1}
+#lookup-head .lk-close{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;line-height:1}
+#lookup-head .lk-close:hover{color:#ccc}
+#lookup-search-bar{padding:10px 14px;border-bottom:1px solid var(--gray-100);display:flex;gap:8px;align-items:center;background:var(--fiori-bg)}
+#lookup-search{flex:1;height:34px;border:1px solid var(--gray-200);border-radius:var(--radius);padding:0 10px 0 30px;font-size:13px;background:var(--white)}
+#lookup-search:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,112,242,.15)}
+.lk-search-icon{position:absolute;left:24px;color:var(--gray-300);font-size:14px;pointer-events:none}
+#lookup-search-bar .lk-hint{font-size:11px;color:var(--gray-400);white-space:nowrap}
+#lookup-count{font-size:11px;color:var(--gray-400);padding:0 14px 6px;background:var(--fiori-bg)}
+#lookup-grid-wrap{flex:1;overflow:auto}
+#lookup-grid{border-collapse:collapse;width:100%;font-size:12px}
+#lookup-grid thead th{background:#eef2f5;border-bottom:2px solid #d0d8df;padding:7px 10px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:#354a5e;position:sticky;top:0;z-index:1;white-space:nowrap}
+#lookup-grid tbody tr{cursor:pointer;transition:background .1s}
+#lookup-grid tbody tr:hover td{background:#e8f1fd}
+#lookup-grid tbody tr.lk-selected td{background:#cde6f8;font-weight:600}
+#lookup-grid tbody td{border-bottom:1px solid #eee;padding:7px 10px;color:var(--gray-700);white-space:nowrap}
+#lookup-grid tbody td.lk-id{font-weight:700;color:var(--blue)}
+#lookup-grid .lk-empty{text-align:center;padding:30px;color:var(--gray-300);font-size:13px}
+#lookup-foot{padding:10px 14px;border-top:1px solid var(--gray-100);display:flex;gap:8px;justify-content:flex-end;background:var(--fiori-bg);border-radius:0 0 6px 6px}
+.lk-tag{display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;text-transform:uppercase}
+.lk-tag-reg{background:#e8f8f0;color:#1a6b3c}
+.lk-tag-unreg{background:#fff3e0;color:#8a4e00}
+.lk-tag-comp{background:#f3eeff;color:#5b2e9e}
+/* ══════════════════════════════════════════════════
+   VALIDATION ENGINE — styles
+   ══════════════════════════════════════════════════ */
+/* field-level error ring */
+.field-error{border-color:#bb0000!important;box-shadow:0 0 0 2px rgba(187,0,0,.14)!important;background:#fffafa!important}
+/* inline message under field */
+.err-msg{display:block;font-size:10px;color:#bb0000;font-weight:700;margin-top:2px;line-height:1.3;letter-spacing:.2px}
+/* warning (non-blocking) */
+.warn-msg{display:block;font-size:10px;color:#c75000;font-weight:600;margin-top:2px}
+/* toolbar error badge */
+#val-badge{display:none;background:#bb0000;color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;cursor:pointer;animation:badgePulse 1.4s infinite}
+@keyframes badgePulse{0%,100%{opacity:1}50%{opacity:.65}}
+/* validation panel (below autosave bar) */
+#val-panel{display:none;margin:0 20px 10px;border:1px solid #f0b0b0;border-radius:var(--radius);background:#fff8f8;overflow:hidden}
+#val-panel-head{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#ffeded;cursor:pointer;border-bottom:1px solid #f0b0b0;user-select:none}
+#val-panel-head .vp-title{font-size:12px;font-weight:700;color:#8b0000;flex:1}
+#val-panel-head .vp-toggle{font-size:12px;color:#8b0000;transition:transform .2s}
+#val-list{padding:6px 12px;max-height:180px;overflow-y:auto}
+.val-group{margin-bottom:6px}
+.val-group-title{font-size:11px;font-weight:700;color:#354a5e;text-transform:uppercase;letter-spacing:.4px;padding:2px 0;border-bottom:1px solid #f0d0d0;margin-bottom:4px}
+.val-item{display:flex;gap:7px;align-items:flex-start;font-size:12px;padding:3px 0;color:var(--gray-700)}
+.val-item .vi-icon{color:#bb0000;font-size:13px;flex-shrink:0;margin-top:1px}
+.val-item .vi-goto{margin-left:auto;font-size:11px;color:var(--blue);cursor:pointer;white-space:nowrap;text-decoration:underline;flex-shrink:0}
+.val-item .vi-goto:hover{color:var(--blue-dark)}
+.val-ok{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--green);padding:6px 0;font-weight:600}
+/* grid row with error — red left border on row */
+.row-error td:first-child{border-left:3px solid #bb0000!important}
+.row-error td{background:#fff5f5!important}
+/* field status icons in header */
+.field-valid-icon{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--green);pointer-events:none}
+.field .input-wrap{position:relative;display:flex;align-items:center}
+.field .input-wrap input,.field .input-wrap select{flex:1}
+/* ── AUTOSAVE INDICATOR ── */
+.autosave-row{font-size:11px;color:var(--gray-400);padding:3px 14px;background:var(--fiori-bg);border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:6px}
+.autosave-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+.autosave-dot.dirty{background:var(--amber);animation:pulse .8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head>
+<body>
+
+<!-- SHELL BAR -->
+<div id="shell-bar">
+  <div class="sb-logo">
+    <svg viewBox="0 0 120 30" xmlns="http://www.w3.org/2000/svg">
+      <rect width="120" height="30" rx="2" fill="#fff"/>
+      <text x="6" y="21" font-family="Arial,sans-serif" font-size="13" font-weight="900" fill="#009de0">MPIIPL ERP</text>
+    </svg>
+  </div>
+  <div class="sb-product"><strong>Materials Management</strong> &nbsp;|&nbsp; Goods Receipt</div>
+  <div class="spacer"></div>
+  <div class="sb-right">
+    <div class="sb-storage-label"><span class="dot" id="save-dot"></span><span id="save-label">Saved</span></div>
+    <div class="sb-avatar" id="sb-avatar" title="Admin User">AU</div>
+  </div>
+</div>
+
+<!-- BREADCRUMB -->
+<div id="breadcrumb">
+  <a href="#">Home</a><span>›</span>
+  <a href="#">Materials Management</a><span>›</span>
+  <a href="#">Goods Receipt</a><span>›</span>
+  GRN Entry
+</div>
+
+<!-- APP TOOLBAR -->
+<div id="toolbar">
+  <span class="t-title">GRN Entry</span>
+  <div class="t-docno">
+    <label>Doc No</label>
+    <input type="text" id="tb-docno" placeholder="GRN-2024-0001" value="GRN-2024-0001" tabindex="0" onchange="markDirty()">
+  </div>
+  <span id="status-badge" class="status-badge status-draft">Draft</span>
+  <span id="val-badge" onclick="toggleValPanel()" title="Click to view validation errors">⚠ 0 Errors</span>
+  <div class="spacer"></div>
+  <button class="btn btn-neutral" onclick="newDoc()" title="Clear all data and start new GRN">&#43; New</button>
+  <div class="btn-sep"></div>
+  <button class="btn btn-import" onclick="document.getElementById('excel-import-input').click()" title="Load GRN data from Excel file">&#128194; Import Excel</button>
+  <button class="btn btn-excel" onclick="exportExcel()" title="Save all data to Excel file">&#128202; Export Excel</button>
+  <div class="btn-sep"></div>
+  <button class="btn btn-schema" onclick="openSchema()" title="View Oracle backend table definitions">&#128450; Schema</button>
+  <div class="btn-sep"></div>
+  <button class="btn btn-neutral" onclick="printDoc()">&#128438; Print</button>
+  <button class="btn btn-danger" onclick="cancelDoc()">Cancel</button>
+  <button class="btn btn-ghost" onclick="saveDoc(false)">Save Draft</button>
+  <button class="btn btn-primary" onclick="saveDoc(true)">Submit</button>
+</div>
+
+<!-- AUTO-SAVE STATUS -->
+<div class="autosave-row">
+  <span class="autosave-dot" id="as-dot"></span>
+  <span id="as-label">Auto-saved to browser storage</span>
+  <span style="flex:1"></span>
+  <span style="color:var(--gray-300)">Storage: LocalStorage &nbsp;|&nbsp; Export → Excel (.xlsx)</span>
+</div>
+
+<!-- HIDDEN IMPORT INPUT -->
+<input type="file" id="excel-import-input" accept=".xlsx,.xls" onchange="importExcel(event)">
+
+<!-- VALIDATION PANEL -->
+<div id="val-panel">
+  <div id="val-panel-head" onclick="toggleValPanel()">
+    <span>⚠</span>
+    <span class="vp-title" id="val-panel-title">Validation Errors</span>
+    <span class="vp-toggle" id="val-panel-chevron">▲</span>
+  </div>
+  <div id="val-list"></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="content">
+
+  <!-- HEADER SECTION -->
+  <div id="hdr-section">
+    <div class="hdr-toggle" onclick="toggleHdr()">
+      <i class="chevron open" id="hdr-chevron">&#9660;</i>
+      <span>&#128196; Header Information</span>
+      <span style="margin-left:auto;font-size:11px;opacity:.7;font-weight:400">Tab through fields ↹</span>
+    </div>
+    <div id="hdr-body">
+
+      <!-- 1. Document Info -->
+      <div class="card-panel">
+        <div class="card-head" onclick="toggleCard(this)"><i class="chevron open">&#9660;</i> &#128203; Document Info</div>
+        <div class="card-body three-col">
+          <div class="field"><label>Doc No *</label><input id="f-DOCNO" tabindex="1" placeholder="GRN-2024-0001" value="GRN-2024-0001" oninput="markDirty()"></div>
+          <div class="field"><label>Doc Date *</label><input id="f-DOCDATE" tabindex="2" type="date" value="2024-05-02" oninput="markDirty()"></div>
+          <div class="field"><label>Fin Year</label><input id="f-FIN_YEAR" tabindex="3" placeholder="2024-25" value="2024-25" oninput="markDirty()"></div>
+          <div class="field"><label>Trans Type</label>
+            <select id="f-TRANS_TYPE" tabindex="4" onchange="markDirty()"><option>GRN</option><option>SRN</option><option>RTV</option></select>
+          </div>
+          <div class="field"><label>PO Type</label>
+            <select id="f-PO_TYPE" tabindex="5" onchange="markDirty()"><option>Local</option><option>Import</option><option>Service</option></select>
+          </div>
+          <div class="field"><label>Item Type</label>
+            <select id="f-ITEM_TYPE" tabindex="6" onchange="markDirty()"><option>Material</option><option>Service</option><option>Asset</option><option>Fuel</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Supplier Info -->
+      <div class="card-panel">
+        <div class="card-head" onclick="toggleCard(this)"><i class="chevron open">&#9660;</i> &#127970; Supplier Info</div>
+        <div class="card-body">
+          <!-- Supplier ID with lookup -->
+          <div class="field">
+            <label>Supplier ID * <span style="font-weight:400;font-size:10px;color:var(--blue)">(Tab or 🔍 to search)</span></label>
+            <div class="lookup-wrap">
+              <input id="f-SUPPLIER_ID" tabindex="7" placeholder="Type ID or name…"
+                     oninput="supplierTypeAhead(this.value);markDirty()"
+                     onkeydown="if(event.key==='F4'||event.key==='F9'){event.preventDefault();openSupplierLookup()}"
+                     autocomplete="off">
+              <button class="lookup-btn" id="lookup-btn-main" type="button" onclick="openSupplierLookup()" title="Search Supplier Master (F4)">🔍</button>
+            </div>
+            <span class="supplier-chip" id="supplier-name-chip"></span>
+          </div>
+          <!-- Supplier Name (read-only display) -->
+          <div class="field">
+            <label>Supplier Name</label>
+            <input id="f-SUPPLIER_NAME" readonly placeholder="— auto-filled on selection —" style="background:#f0f0f0;color:var(--gray-700);font-weight:600">
+          </div>
+          <!-- Supplier Type -->
+          <div class="field"><label>Supplier Type</label>
+            <select id="f-SUPPLIER_TYPE" tabindex="8" onchange="markDirty()">
+              <option>Registered</option><option>Unregistered</option><option>Composition</option>
+            </select>
+          </div>
+          <!-- Address full-width -->
+          <div class="field" style="grid-column:1/-1">
+            <label>Supplier Address</label>
+            <input id="f-SUPPLIER_ADDRESS" tabindex="9" placeholder="Address Line" oninput="markDirty()">
+          </div>
+          <!-- GST / Group -->
+          <div class="field"><label>GST No</label><input id="f-SUPPLIER_GSTNO" tabindex="10" placeholder="27AABCU9603R1ZX" oninput="markDirty()"></div>
+          <div class="field"><label>Supplier Group</label>
+            <select id="f-SUPPLIER_GROUP" tabindex="11" onchange="markDirty()"><option>A</option><option>B</option><option>C</option></select>
+          </div>
+          <!-- Contact row -->
+          <div class="field"><label>Contact No</label><input id="f-SUPPLIER_CONTACT" tabindex="12" placeholder="9876543210" oninput="markDirty()"></div>
+          <div class="field"><label>Email</label><input id="f-SUPPLIER_EMAIL" tabindex="13" placeholder="supplier@email.com" oninput="markDirty()"></div>
+          <div class="field"><label>City</label><input id="f-SUPPLIER_CITY" readonly placeholder="— auto-filled —" style="background:#f0f0f0"></div>
+          <div class="field"><label>State</label><input id="f-SUPPLIER_STATE" readonly placeholder="— auto-filled —" style="background:#f0f0f0"></div>
+        </div>
+      </div>
+
+      <!-- 3. PO Reference -->
+      <div class="card-panel">
+        <div class="card-head" onclick="toggleCard(this)"><i class="chevron open">&#9660;</i> &#128203; PO Reference</div>
+        <div class="card-body">
+          <div class="field"><label>Original PO No</label><input id="f-ORGPO_NO" tabindex="12" placeholder="PO-2024-001" oninput="markDirty()"></div>
+          <div class="field"><label>Original PO Date</label><input id="f-ORGPO_DATE" tabindex="13" type="date" oninput="markDirty()"></div>
+          <div class="field"><label>Amended PO No</label><input id="f-AMDPO_NO" tabindex="14" placeholder="APO-2024-001" oninput="markDirty()"></div>
+          <div class="field"><label>Amended PO Date</label><input id="f-AMDPO_DATE" tabindex="15" type="date" oninput="markDirty()"></div>
+          <div class="field" style="grid-column:1/-1">
+            <label>PO Available</label>
+            <div class="toggle-row">
+              <button class="toggle-btn on" id="f-PO_YN" onclick="toggleField(this)" type="button"></button>
+              <span class="toggle-label" id="f-PO_YN-lbl">Yes</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Logistics -->
+      <div class="card-panel">
+        <div class="card-head" onclick="toggleCard(this)"><i class="chevron open">&#9660;</i> &#128666; Logistics</div>
+        <div class="card-body three-col">
+          <div class="field"><label>Invoice No</label><input id="f-INVOICE_NO" tabindex="16" placeholder="INV-001" oninput="markDirty()"></div>
+          <div class="field"><label>Invoice Date</label><input id="f-INVOICE_DATE" tabindex="17" type="date" oninput="markDirty()"></div>
+          <div class="field"><label>LR No</label><input id="f-LR_NO" tabindex="18" placeholder="LR-001" oninput="markDirty()"></div>
+          <div class="field"><label>LR Date</label><input id="f-LR_DATE" tabindex="19" type="date" oninput="markDirty()"></div>
+          <div class="field"><label>Transport Type</label>
+            <select id="f-TRANSPORT_TYPE" tabindex="20" onchange="markDirty()"><option>Road</option><option>Rail</option><option>Air</option><option>Sea</option></select>
+          </div>
+          <div class="field"><label>Vehicle No</label><input id="f-VEHNO" tabindex="21" placeholder="MH12AB1234" oninput="markDirty()"></div>
+          <div class="field"><label>Hired Vehicle No</label><input id="f-HIREDVEHICAL_NO" tabindex="22" placeholder="MH12XY5678" oninput="markDirty()"></div>
+          <div class="field"><label>MRN No</label><input id="f-MRN_NO" tabindex="23" placeholder="MRN-001" oninput="markDirty()"></div>
+        </div>
+      </div>
+
+      <!-- 5. Financial -->
+      <div class="card-panel">
+        <div class="card-head" onclick="toggleCard(this)"><i class="chevron open">&#9660;</i> &#128176; Financial</div>
+        <div class="card-body three-col">
+          <div class="field"><label>GST Mode</label>
+            <select id="f-GST_MODE" tabindex="24" onchange="recalcAll();markDirty()"><option>CGST+SGST</option><option>IGST</option><option>Exempt</option></select>
+          </div>
+          <div class="field"><label>Tax Type</label>
+            <select id="f-TAX_TYPE" tabindex="25" onchange="markDirty()"><option>Inclusive</option><option>Exclusive</option></select>
+          </div>
+          <div class="field"><label>Total Qty</label><input id="f-TOTAL_QTY" type="number" readonly value="0"></div>
+          <div class="field"><label>Total Amount</label><input id="f-TOTAL_AMOUNT" type="number" readonly value="0.00"></div>
+          <div class="field"><label>Total CGST</label><input id="f-TOTAL_CGST" type="number" readonly value="0.00"></div>
+          <div class="field"><label>Total SGST</label><input id="f-TOTAL_SGST" type="number" readonly value="0.00"></div>
+          <div class="field"><label>Total IGST</label><input id="f-TOTAL_IGST" type="number" readonly value="0.00"></div>
+          <div class="field"><label>Total Landed</label><input id="f-TOTAL_LANDED" type="number" readonly value="0.00"></div>
+        </div>
+      </div>
+
+    </div><!-- #hdr-body -->
+  </div>
+
+  <!-- TABS SECTION -->
+  <div id="tabs-section">
+    <div class="tab-strip-wrapper">
+      <div class="tab-strip-outer">
+        <div class="tab-strip-scroll" id="tab-scroll">
+          <div class="tab-strip" id="tab-strip">
+            <div class="tab-item active" data-tab="0">&#128230; Items</div>
+            <div class="tab-item" data-tab="1">&#128142; Royalty</div>
+            <div class="tab-item" data-tab="2">&#9899; Tyres</div>
+            <div class="tab-item" data-tab="3">&#128295; Work Orders</div>
+            <div class="tab-item" data-tab="4">&#128200; Taxes</div>
+            <div class="tab-item" data-tab="5">&#128722; Compartments</div>
+            <div class="tab-item" data-tab="6">&#128196; Documents</div>
+            <div class="tab-item" data-tab="7">&#128218; Acct Summary</div>
+            <div class="tab-item" data-tab="8">&#128267; Batteries</div>
+            <div class="tab-item" data-tab="9">&#128260; Exch Batteries</div>
+          </div>
+        </div>
+        <div class="tab-nav-btns">
+          <button class="tab-nav-btn" onclick="scrollTabs(-1)">&#8249;</button>
+          <button class="tab-nav-btn" onclick="scrollTabs(1)">&#8250;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 0: Items -->
+    <div class="tab-pane active" id="pane-0">
+      <div class="grid-wrap"><table class="data-grid" id="grid-0">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:110px">Item Code</th>
+          <th style="min-width:190px">Description</th>
+          <th style="min-width:85px">PO Qty</th>
+          <th style="min-width:85px">Bill Qty</th>
+          <th style="min-width:80px">Qty</th>
+          <th style="min-width:75px">UOM</th>
+          <th style="min-width:95px">Basic Rate</th>
+          <th style="min-width:105px">Gross Amt</th>
+          <th style="min-width:95px">CGST Amt</th>
+          <th style="min-width:95px">SGST Amt</th>
+          <th style="min-width:95px">IGST Amt</th>
+          <th style="min-width:105px">Net Amount</th>
+          <th style="min-width:150px">Remarks</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(0)">+ Add Row</button>
+    </div>
+
+    <!-- 1: Royalty -->
+    <div class="tab-pane" id="pane-1">
+      <div class="grid-wrap"><table class="data-grid" id="grid-1">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:130px">Royalty No</th>
+          <th style="min-width:110px">Royalty Date</th>
+          <th style="min-width:110px">Valid To</th>
+          <th style="min-width:100px">Royalty Qty</th>
+          <th style="min-width:75px">UOM</th>
+          <th style="min-width:120px">Royalty Check</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(1)">+ Add Row</button>
+    </div>
+
+    <!-- 2: Tyres -->
+    <div class="tab-pane" id="pane-2">
+      <div class="grid-wrap"><table class="data-grid" id="grid-2">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:175px">Tyre Item Name</th>
+          <th style="min-width:75px">Qty</th>
+          <th style="min-width:120px">Tyre No</th>
+          <th style="min-width:100px">Tyre Type</th>
+          <th style="min-width:100px">Tyre Size</th>
+          <th style="min-width:120px">Tyre Make</th>
+          <th style="min-width:105px">Amount</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(2)">+ Add Row</button>
+    </div>
+
+    <!-- 3: Work Orders -->
+    <div class="tab-pane" id="pane-3">
+      <div class="grid-wrap"><table class="data-grid" id="grid-3">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:120px">WO No</th>
+          <th style="min-width:100px">WO Type</th>
+          <th style="min-width:95px">Fin Year</th>
+          <th style="min-width:130px">Workorder Type</th>
+          <th style="min-width:85px">WO Qty</th>
+          <th style="min-width:85px">WO Rate</th>
+          <th style="min-width:155px">Item Name</th>
+          <th style="min-width:195px">Description</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(3)">+ Add Row</button>
+    </div>
+
+    <!-- 4: Taxes -->
+    <div class="tab-pane" id="pane-4">
+      <div class="grid-wrap"><table class="data-grid" id="grid-4">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:75px">Tax ID</th>
+          <th style="min-width:140px">Tax Name</th>
+          <th style="min-width:85px">Tax Val 1</th>
+          <th style="min-width:85px">Tax Val 2</th>
+          <th style="min-width:105px">Actual Amount</th>
+          <th style="min-width:105px">Tax Value</th>
+          <th style="min-width:75px">Tax Flag</th>
+          <th style="min-width:95px">Can Change</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(4)">+ Add Row</button>
+    </div>
+
+    <!-- 5: Compartments -->
+    <div class="tab-pane" id="pane-5">
+      <div class="grid-wrap"><table class="data-grid" id="grid-5">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:130px">Compartment No</th>
+          <th style="min-width:125px">Inv Density</th>
+          <th style="min-width:130px">Inv Temperature</th>
+          <th style="min-width:125px">Act Density</th>
+          <th style="min-width:130px">Act Temperature</th>
+          <th style="min-width:105px">Sample No</th>
+          <th style="min-width:105px">Tax Value</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(5)">+ Add Row</button>
+    </div>
+
+    <!-- 6: Documents -->
+    <div class="tab-pane" id="pane-6">
+      <div class="grid-wrap"><table class="data-grid" id="grid-6">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:75px">Doc ID</th>
+          <th style="min-width:175px">Doc Name</th>
+          <th style="min-width:95px">Received</th>
+          <th style="min-width:115px">Doc Received</th>
+          <th style="min-width:155px">Attachment</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(6)">+ Add Row</button>
+    </div>
+
+    <!-- 7: Account Summary -->
+    <div class="tab-pane" id="pane-7">
+      <div class="grid-wrap"><table class="data-grid" id="grid-7">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:175px">Account Name</th>
+          <th style="min-width:85px">Bill Qty</th>
+          <th style="min-width:95px">B Amount</th>
+          <th style="min-width:85px">CGST</th>
+          <th style="min-width:85px">SGST</th>
+          <th style="min-width:85px">IGST</th>
+          <th style="min-width:85px">F CGST</th>
+          <th style="min-width:85px">Freight</th>
+          <th style="min-width:95px">L Amount</th>
+          <th style="min-width:95px">N Amount</th>
+          <th style="min-width:95px">Total Amt</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(7)">+ Add Row</button>
+    </div>
+
+    <!-- 8: Batteries -->
+    <div class="tab-pane" id="pane-8">
+      <div class="grid-wrap"><table class="data-grid" id="grid-8">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:155px">Item Name</th>
+          <th style="min-width:105px">Make</th>
+          <th style="min-width:105px">Model</th>
+          <th style="min-width:95px">Capacity</th>
+          <th style="min-width:115px">Serial No</th>
+          <th style="min-width:65px">Qty</th>
+          <th style="min-width:85px">Rate</th>
+          <th style="min-width:95px">Amount</th>
+          <th style="min-width:95px">Warranty</th>
+          <th style="min-width:105px">War From</th>
+          <th style="min-width:105px">War To</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(8)">+ Add Row</button>
+    </div>
+
+    <!-- 9: Exchange Batteries -->
+    <div class="tab-pane" id="pane-9">
+      <div class="grid-wrap"><table class="data-grid" id="grid-9">
+        <thead><tr>
+          <th class="col-row">#</th>
+          <th style="min-width:130px">Exch Bat Serial</th>
+          <th style="min-width:110px">Status</th>
+          <th style="min-width:110px">War From</th>
+          <th style="min-width:110px">War To</th>
+          <th style="min-width:100px">No of Plates</th>
+          <th style="min-width:110px">Ex No Plates</th>
+          <th class="col-act"></th>
+        </tr></thead><tbody></tbody>
+      </table></div>
+      <button class="add-row-btn" onclick="addRow(9)">+ Add Row</button>
+    </div>
+
+    <!-- Totals bar -->
+    <div id="totals-bar">
+      <div class="total-item"><span class="total-label">Rows:</span><span class="total-val" id="tot-rows">0</span></div>
+      <div class="total-item"><span class="total-label">Total Qty:</span><span class="total-val" id="tot-qty">0.00</span></div>
+      <div class="total-item"><span class="total-label">Gross Amt:</span><span class="total-val" id="tot-gross">0.00</span></div>
+      <div class="total-item"><span class="total-label">CGST:</span><span class="total-val" id="tot-cgst">0.00</span></div>
+      <div class="total-item"><span class="total-label">SGST:</span><span class="total-val" id="tot-sgst">0.00</span></div>
+      <div class="total-item"><span class="total-label">IGST:</span><span class="total-val" id="tot-igst">0.00</span></div>
+      <div class="total-item"><span class="total-label">Net Amt:</span><span class="total-val" id="tot-net">0.00</span></div>
+    </div>
+  </div><!-- #tabs-section -->
+</div><!-- #content -->
+
+<div id="toast"></div>
+
+<!-- SUPPLIER LOOKUP MODAL -->
+<div id="lookup-modal">
+  <div id="lookup-box">
+    <div id="lookup-head">
+      <span style="font-size:18px">🏭</span>
+      <h3>Supplier Master — Search &amp; Select</h3>
+      <span style="font-size:11px;opacity:.7;margin-right:8px">Press Enter to select · Esc to close</span>
+      <button onclick="reloadSuppliers()" title="Refresh from Oracle" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;border-radius:4px;padding:3px 8px;cursor:pointer;font-size:12px;margin-right:6px">⟳ Refresh</button><button class="lk-close" onclick="closeSupplierLookup()">&times;</button>
+    </div>
+    <div id="lookup-search-bar" style="position:relative">
+      <span class="lk-search-icon">🔍</span>
+      <input id="lookup-search" placeholder="Search by ID, Name, City, GSTIN…"
+             oninput="renderLookupGrid(this.value)"
+             onkeydown="lookupKeyNav(event)">
+      <span class="lk-hint">F4 · Double-click row · or Enter to select</span>
+    </div>
+    <div id="lookup-count"></div>
+    <div id="lookup-grid-wrap">
+      <table id="lookup-grid">
+        <thead>
+          <tr>
+            <th style="width:110px">Supplier ID</th>
+            <th style="min-width:180px">Supplier Name</th>
+            <th style="width:80px">Type</th>
+            <th style="width:40px">Grp</th>
+            <th style="min-width:200px">Address</th>
+            <th style="width:160px">GSTIN</th>
+            <th style="width:110px">City</th>
+            <th style="width:90px">State</th>
+            <th style="width:110px">Contact</th>
+          </tr>
+        </thead>
+        <tbody id="lookup-tbody"></tbody>
+      </table>
+    </div>
+    <div id="lookup-foot">
+      <button class="btn btn-neutral" onclick="closeSupplierLookup()">Cancel</button>
+      <button class="btn btn-primary" id="lookup-select-btn" onclick="confirmLookupSelection()" disabled>✔ Select Supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEMA MODAL -->
+<div class="modal-overlay" id="schema-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>&#128450; Oracle Backend Table Definitions (DDL)</h3>
+      <button class="modal-close" onclick="closeSchema()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="schema-tabs" id="schema-tab-btns"></div>
+      <div id="schema-blocks"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+const TAB_COUNT = 10;
+const LS_KEY = 'GRN_ENTRY_DATA';
+let activeTab = 0, tabScrollOffset = 0, isDirty = false;
+const gridData = Array.from({length:TAB_COUNT},()=>[]);
+
+// ═══════════════════════════════════════════════════════════════════
+// COLUMN DEFINITIONS
+// ═══════════════════════════════════════════════════════════════════
+const COLS = [
+  // 0 Items
+  [{key:'ITEM_CODE',type:'text',w:110},{key:'OTHER_DESCRIPTION',type:'text',w:190},
+   {key:'PO_QTY',type:'number',w:85},{key:'BILL_QTY',type:'number',w:85},
+   {key:'QTY',type:'number',w:80},{key:'INV_UOM',type:'select',opts:['PCS','KG','LTR','MTR','NOS','SET','TON','BAG'],w:75},
+   {key:'BASIC_RATE',type:'number',w:95},{key:'GROSS_AMT',type:'number',w:105,readonly:true},
+   {key:'CGST_AMT',type:'number',w:95,readonly:true},{key:'SGST_AMT',type:'number',w:95,readonly:true},
+   {key:'IGST_AMT',type:'number',w:95,readonly:true},{key:'NET_AMOUNT',type:'number',w:105,readonly:true},
+   {key:'REMARKS',type:'text',w:150}],
+  // 1 Royalty
+  [{key:'ROYALITY_NO',type:'text',w:130},{key:'ROYALITY_DATE',type:'date',w:110},
+   {key:'ROYALITY_VALIDTO',type:'date',w:110},{key:'ROYALITY_QTY',type:'number',w:100},
+   {key:'ROYAL_UOM',type:'select',opts:['MT','KG','CUM','LTR'],w:75},
+   {key:'ROYALITY_CHECK',type:'select',opts:['Verified','Pending','Rejected'],w:120}],
+  // 2 Tyres
+  [{key:'TYRE_ITEMNAME',type:'text',w:175},{key:'TYRE_QTY',type:'number',w:75},
+   {key:'TYRE_NO',type:'text',w:120},{key:'TYRE_TYPE',type:'select',opts:['Radial','Bias','Tubeless','Solid'],w:100},
+   {key:'TYRE_SIZE',type:'text',w:100},{key:'TYRE_MAKE',type:'text',w:120},{key:'TYRE_AMOUNT',type:'number',w:105}],
+  // 3 Work Orders
+  [{key:'WO_NO',type:'text',w:120},{key:'WO_TYPE',type:'select',opts:['Internal','External','Capital','AMC'],w:100},
+   {key:'WO_FINYEAR',type:'text',w:95},{key:'WORKORDER_TYPE',type:'select',opts:['Repair','Maintenance','New','Overhauling'],w:130},
+   {key:'WO_QTY',type:'number',w:85},{key:'WO_RATE',type:'number',w:85},
+   {key:'WO_ITEMNAME',type:'text',w:155},{key:'WO_DESC',type:'text',w:195}],
+  // 4 Taxes
+  [{key:'TAX_ID',type:'text',w:75},{key:'TAX_NAME',type:'select',opts:['CGST@9%','SGST@9%','IGST@18%','CGST@2.5%','SGST@2.5%','IGST@5%','CGST@6%','SGST@6%','Cess@1%'],w:140},
+   {key:'TAX_VAL1',type:'number',w:85},{key:'TAX_VAL2',type:'number',w:85},
+   {key:'ACTUAL_AMOUNT',type:'number',w:105},{key:'TAX_VALUE',type:'number',w:105},
+   {key:'TAX_FLAG',type:'select',opts:['Y','N'],w:75},{key:'CANCHANGE_YN',type:'select',opts:['Y','N'],w:95}],
+  // 5 Compartments
+  [{key:'COMPARTMENT_NO',type:'text',w:130},{key:'INVOICE_DENSITY',type:'number',w:125},
+   {key:'INVOICE_TEMPERATURE',type:'number',w:130},{key:'ACTUAL_DENSITY',type:'number',w:125},
+   {key:'ACTUAL_TEMPERATURE',type:'number',w:130},{key:'SAMPLE_NO',type:'text',w:105},{key:'TAX_VALUE',type:'number',w:105}],
+  // 6 Documents
+  [{key:'DOC_ID',type:'text',w:75},
+   {key:'DOC_NAME',type:'select',opts:['Invoice','Delivery Challan','E-Way Bill','Test Report','Insurance Certificate','LR Copy','PO Copy','Quality Certificate','Packing List'],w:175},
+   {key:'DOC_RECEIVED',type:'checkbox',w:95},{key:'DOCRECEIVED',type:'date',w:115},{key:'AXPFILE_GRDATTACH',type:'text',w:155}],
+  // 7 Account Summary
+  [{key:'ACCOUNTNAME',type:'text',w:175},{key:'BILLQTY',type:'number',w:85},
+   {key:'BAMOUNT',type:'number',w:95},{key:'CGST',type:'number',w:85},{key:'SGST',type:'number',w:85},
+   {key:'IGST',type:'number',w:85},{key:'FCGST',type:'number',w:85},{key:'FREIGHT',type:'number',w:85},
+   {key:'LAMOUNT',type:'number',w:95},{key:'NAMOUNT',type:'number',w:95},{key:'TOTAMT',type:'number',w:95}],
+  // 8 Batteries
+  [{key:'BAT_ITEMNAME',type:'text',w:155},{key:'BAT_MAKE',type:'text',w:105},{key:'BAT_MODEL',type:'text',w:105},
+   {key:'BAT_CAPACITY',type:'text',w:95},{key:'BAT_SLNO',type:'text',w:115},{key:'BQTY',type:'number',w:65},
+   {key:'BAT_RATE',type:'number',w:85},{key:'BAT_AMOUNT',type:'number',w:95},{key:'BAT_WARRANTY',type:'text',w:95},
+   {key:'BAT_WARFROM',type:'date',w:105},{key:'BAT_WARTO',type:'date',w:105}],
+  // 9 Exchange Batteries
+  [{key:'EXBAT_SLNO',type:'text',w:130},{key:'EXBAT_STATUS',type:'select',opts:['Active','Defective','Returned','Scrapped','Under Repair'],w:110},
+   {key:'EXBAT_WARFROM',type:'date',w:110},{key:'EXBAT_WARTO',type:'date',w:110},
+   {key:'NOOF_PLATES',type:'number',w:100},{key:'EXNOOF_PLATES',type:'number',w:110}],
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// ORACLE DDL SCHEMA
+// ═══════════════════════════════════════════════════════════════════
+const DDL = {
+  'GRN_HEADER':`-- ┌─────────────────────────────────────────────────┐
+-- │  GRN_HEADER — Main header record for each GRN   │
+-- └─────────────────────────────────────────────────┘
+CREATE TABLE GRN_HEADER (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  DOCDATE             DATE            NOT NULL,
+  FIN_YEAR            VARCHAR2(10),
+  TRANS_TYPE          VARCHAR2(10)    DEFAULT 'GRN',
+  PO_TYPE             VARCHAR2(20),
+  ITEM_TYPE           VARCHAR2(20),
+  SUPPLIER_ID         VARCHAR2(20)    NOT NULL,
+  SUPPLIER_ADDRESS    VARCHAR2(200),
+  SUPPLIER_GSTNO      VARCHAR2(20),
+  SUPPLIER_TYPE       VARCHAR2(20),
+  SUPPLIER_GROUP      VARCHAR2(5),
+  ORGPO_NO            VARCHAR2(20),
+  ORGPO_DATE          DATE,
+  AMDPO_NO            VARCHAR2(20),
+  AMDPO_DATE          DATE,
+  PO_YN               CHAR(1)         DEFAULT 'Y',
+  INVOICE_NO          VARCHAR2(30),
+  INVOICE_DATE        DATE,
+  LR_NO               VARCHAR2(30),
+  LR_DATE             DATE,
+  TRANSPORT_TYPE      VARCHAR2(20),
+  VEHNO               VARCHAR2(20),
+  HIREDVEHICAL_NO     VARCHAR2(20),
+  MRN_NO              VARCHAR2(20),
+  GST_MODE            VARCHAR2(20),
+  TAX_TYPE            VARCHAR2(20),
+  TOTAL_QTY           NUMBER(15,3)    DEFAULT 0,
+  TOTAL_AMOUNT        NUMBER(15,2)    DEFAULT 0,
+  TOTAL_CGST          NUMBER(15,2)    DEFAULT 0,
+  TOTAL_SGST          NUMBER(15,2)    DEFAULT 0,
+  TOTAL_IGST          NUMBER(15,2)    DEFAULT 0,
+  TOTAL_LANDED        NUMBER(15,2)    DEFAULT 0,
+  STATUS              VARCHAR2(15)    DEFAULT 'DRAFT',
+  CREATED_BY          VARCHAR2(30),
+  CREATED_ON          DATE            DEFAULT SYSDATE,
+  UPDATED_BY          VARCHAR2(30),
+  UPDATED_ON          DATE,
+  CONSTRAINT PK_GRN_HEADER PRIMARY KEY (DOCNO)
+);
+CREATE INDEX IDX_GRN_HDR_SUP   ON GRN_HEADER(SUPPLIER_ID);
+CREATE INDEX IDX_GRN_HDR_DATE  ON GRN_HEADER(DOCDATE);
+CREATE INDEX IDX_GRN_HDR_PO    ON GRN_HEADER(ORGPO_NO);`,
+
+  'PUGRN_LINES':`-- ┌──────────────────────────────────────────────────┐
+-- │  PUGRN_LINES — Item line details for each GRN    │
+-- └──────────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  SRNO                NUMBER(5)       NOT NULL,
+  ITEM_CODE           VARCHAR2(30),
+  OTHER_DESCRIPTION   VARCHAR2(200),
+  PO_QTY              NUMBER(15,3)    DEFAULT 0,
+  BILL_QTY            NUMBER(15,3)    DEFAULT 0,
+  QTY                 NUMBER(15,3)    DEFAULT 0,
+  INV_UOM             VARCHAR2(10),
+  BASIC_RATE          NUMBER(15,4)    DEFAULT 0,
+  GROSS_AMT           NUMBER(15,2)    DEFAULT 0,
+  CGST_AMT            NUMBER(15,2)    DEFAULT 0,
+  SGST_AMT            NUMBER(15,2)    DEFAULT 0,
+  IGST_AMT            NUMBER(15,2)    DEFAULT 0,
+  NET_AMOUNT          NUMBER(15,2)    DEFAULT 0,
+  REMARKS             VARCHAR2(200),
+  CONSTRAINT PK_PUGRN_LINES     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`,
+
+  'PUGRN_LINES1':`-- ┌────────────────────────────────────────────┐
+-- │  PUGRN_LINES1 — Royalty details per GRN   │
+-- └────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES1 (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  SRNO                NUMBER(5)       NOT NULL,
+  ROYALITY_NO         VARCHAR2(30),
+  ROYALITY_DATE       DATE,
+  ROYALITY_VALIDTO    DATE,
+  ROYALITY_QTY        NUMBER(15,3)    DEFAULT 0,
+  ROYAL_UOM           VARCHAR2(10),
+  ROYALITY_CHECK      VARCHAR2(20),
+  CONSTRAINT PK_PUGRN_LINES1     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES1_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`,
+
+  'PUGRN_LINES2':`-- ┌────────────────────────────────────────────┐
+-- │  PUGRN_LINES2 — Tyre tracking per GRN      │
+-- └────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES2 (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  SRNO                NUMBER(5)       NOT NULL,
+  TYRE_ITEMNAME       VARCHAR2(100),
+  TYRE_QTY            NUMBER(10,2)    DEFAULT 0,
+  TYRE_NO             VARCHAR2(30),
+  TYRE_TYPE           VARCHAR2(20),
+  TYRE_SIZE           VARCHAR2(30),
+  TYRE_MAKE           VARCHAR2(50),
+  TYRE_AMOUNT         NUMBER(15,2)    DEFAULT 0,
+  CONSTRAINT PK_PUGRN_LINES2     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES2_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`,
+
+  'PUGRN_LINES3':`-- ┌────────────────────────────────────────────────┐
+-- │  PUGRN_LINES3 — Work Order linkage per GRN     │
+-- └────────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES3 (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  SRNO                NUMBER(5)       NOT NULL,
+  WO_NO               VARCHAR2(20),
+  WO_TYPE             VARCHAR2(20),
+  WO_FINYEAR          VARCHAR2(10),
+  WORKORDER_TYPE      VARCHAR2(20),
+  WO_QTY              NUMBER(15,3)    DEFAULT 0,
+  WO_RATE             NUMBER(15,4)    DEFAULT 0,
+  WO_ITEMNAME         VARCHAR2(100),
+  WO_DESC             VARCHAR2(200),
+  CONSTRAINT PK_PUGRN_LINES3     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES3_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`,
+
+  'PUGRN_LINES4':`-- ┌──────────────────────────────────────────────────┐
+-- │  PUGRN_LINES4 — Tax breakdown per GRN line item  │
+-- └──────────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES4 (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  SRNO                NUMBER(5)       NOT NULL,
+  TAX_ID              VARCHAR2(20),
+  TAX_NAME            VARCHAR2(50),
+  TAX_VAL1            NUMBER(10,4)    DEFAULT 0,
+  TAX_VAL2            NUMBER(10,4)    DEFAULT 0,
+  ACTUAL_AMOUNT       NUMBER(15,2)    DEFAULT 0,
+  TAX_VALUE           NUMBER(15,2)    DEFAULT 0,
+  TAX_FLAG            CHAR(1)         DEFAULT 'Y',
+  CANCHANGE_YN        CHAR(1)         DEFAULT 'Y',
+  CONSTRAINT PK_PUGRN_LINES4     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES4_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`,
+
+  'PUGRN_LINES5':`-- ┌──────────────────────────────────────────────────────┐
+-- │  PUGRN_LINES5 — Fuel compartment / density data      │
+-- └──────────────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES5 (
+  DOCNO                   VARCHAR2(20)    NOT NULL,
+  SRNO                    NUMBER(5)       NOT NULL,
+  COMPARTMENT_NO          VARCHAR2(20),
+  INVOICE_DENSITY         NUMBER(10,4)    DEFAULT 0,
+  INVOICE_TEMPERATURE     NUMBER(10,2)    DEFAULT 0,
+  ACTUAL_DENSITY          NUMBER(10,4)    DEFAULT 0,
+  ACTUAL_TEMPERATURE      NUMBER(10,2)    DEFAULT 0,
+  SAMPLE_NO               VARCHAR2(30),
+  TAX_VALUE               NUMBER(15,2)    DEFAULT 0,
+  CONSTRAINT PK_PUGRN_LINES5     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES5_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`,
+
+  'PUGRN_LINES6':`-- ┌───────────────────────────────────────────────┐
+-- │  PUGRN_LINES6 — Document checklist per GRN    │
+-- └───────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES6 (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  SRNO                NUMBER(5)       NOT NULL,
+  DOC_ID              VARCHAR2(20),
+  DOC_NAME            VARCHAR2(100),
+  DOC_RECEIVED        CHAR(1)         DEFAULT 'N',
+  DOCRECEIVED         DATE,
+  AXPFILE_GRDATTACH   VARCHAR2(500),
+  CONSTRAINT PK_PUGRN_LINES6     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES6_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`,
+
+  'PUGRN_LINES7':`-- ┌────────────────────────────────────────────────┐
+-- │  PUGRN_LINES7 — GL Account posting summary     │
+-- └────────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES7 (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  SRNO                NUMBER(5)       NOT NULL,
+  ACCOUNTNAME         VARCHAR2(100),
+  BILLQTY             NUMBER(15,3)    DEFAULT 0,
+  BAMOUNT             NUMBER(15,2)    DEFAULT 0,
+  CGST                NUMBER(15,2)    DEFAULT 0,
+  SGST                NUMBER(15,2)    DEFAULT 0,
+  IGST                NUMBER(15,2)    DEFAULT 0,
+  FCGST               NUMBER(15,2)    DEFAULT 0,
+  FREIGHT             NUMBER(15,2)    DEFAULT 0,
+  LAMOUNT             NUMBER(15,2)    DEFAULT 0,
+  NAMOUNT             NUMBER(15,2)    DEFAULT 0,
+  TOTAMT              NUMBER(15,2)    DEFAULT 0,
+  CONSTRAINT PK_PUGRN_LINES7     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES7_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`,
+
+  'PUGRN_LINES8':`-- ┌───────────────────────────────────────────────┐
+-- │  PUGRN_LINES8 — Battery tracking per GRN      │
+-- └───────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES8 (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  SRNO                NUMBER(5)       NOT NULL,
+  BAT_ITEMNAME        VARCHAR2(100),
+  BAT_MAKE            VARCHAR2(50),
+  BAT_MODEL           VARCHAR2(50),
+  BAT_CAPACITY        VARCHAR2(30),
+  BAT_SLNO            VARCHAR2(50),
+  BQTY                NUMBER(10,2)    DEFAULT 0,
+  BAT_RATE            NUMBER(15,4)    DEFAULT 0,
+  BAT_AMOUNT          NUMBER(15,2)    DEFAULT 0,
+  BAT_WARRANTY        VARCHAR2(30),
+  BAT_WARFROM         DATE,
+  BAT_WARTO           DATE,
+  CONSTRAINT PK_PUGRN_LINES8     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES8_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`,
+
+  'PUGRN_LINES9':`-- ┌──────────────────────────────────────────────────┐
+-- │  PUGRN_LINES9 — Exchange battery details per GRN │
+-- └──────────────────────────────────────────────────┘
+CREATE TABLE PUGRN_LINES9 (
+  DOCNO               VARCHAR2(20)    NOT NULL,
+  SRNO                NUMBER(5)       NOT NULL,
+  EXBAT_SLNO          VARCHAR2(50),
+  EXBAT_STATUS        VARCHAR2(20),
+  EXBAT_WARFROM       DATE,
+  EXBAT_WARTO         DATE,
+  NOOF_PLATES         NUMBER(10,2)    DEFAULT 0,
+  EXNOOF_PLATES       NUMBER(10,2)    DEFAULT 0,
+  CONSTRAINT PK_PUGRN_LINES9     PRIMARY KEY (DOCNO, SRNO),
+  CONSTRAINT FK_PUGRN_LINES9_HDR FOREIGN KEY (DOCNO)
+    REFERENCES GRN_HEADER(DOCNO) ON DELETE CASCADE
+);`
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════════
+function emptyRow(t){
+  return COLS[t].reduce((o,c)=>{
+    o[c.key]=c.type==='checkbox'?false:c.type==='select'?(c.opts?c.opts[0]:''):'';
+    return o;
+  },{});
+}
+
+function initGrids(skipLoad){
+  for(let t=0;t<TAB_COUNT;t++){
+    gridData[t]=[];
+    for(let r=0;r<3;r++) gridData[t].push(emptyRow(t));
+  }
+  if(!skipLoad) restoreFromStorage();
+  for(let t=0;t<TAB_COUNT;t++) renderGrid(t);
+  updateTotals();
+  buildSchemaModal();
+}
+// Load supplier master from Oracle on startup
+loadSupplierMaster().then(() => { if(supplierLoadState==='loaded') cacheSuppliers(); });
+
+// ═══════════════════════════════════════════════════════════════════
+// LOCAL STORAGE — AUTO SAVE / RESTORE
+// ═══════════════════════════════════════════════════════════════════
+let autoSaveTimer;
+function markDirty(){
+  isDirty=true;
+  document.getElementById('as-dot').classList.add('dirty');
+  document.getElementById('as-label').textContent='Unsaved changes…';
+  document.getElementById('save-dot').classList.add('unsaved');
+  document.getElementById('save-label').textContent='Unsaved';
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer=setTimeout(autoSave,1200);
+}
+
+function autoSave(){
+  const payload=collectPayload();
+  try{
+    localStorage.setItem(LS_KEY,JSON.stringify(payload));
+    isDirty=false;
+    document.getElementById('as-dot').classList.remove('dirty');
+    document.getElementById('as-label').textContent='Saved  '+new Date().toLocaleTimeString();
+    document.getElementById('save-dot').classList.remove('unsaved');
+    document.getElementById('save-label').textContent='Saved';
+  }catch(e){showToast('LocalStorage full — export to Excel to preserve data','error');}
+}
+
+function restoreFromStorage(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(!raw) return;
+    const p=JSON.parse(raw);
+    if(p.header) restoreHeader(p.header);
+    if(p.lines){
+      const keys=['items','royalty','tyres','workOrders','taxes','compartments','documents','accountSummary','batteries','exchangeBatteries'];
+      keys.forEach((k,i)=>{if(p.lines[k]&&p.lines[k].length) gridData[i]=p.lines[k];});
+    }
+    if(p.status){
+      const b=document.getElementById('status-badge');
+      if(p.status==='submitted'){b.textContent='Saved';b.className='status-badge status-saved';}
+      else if(p.status==='cancelled'){b.textContent='Cancelled';b.className='status-badge status-cancelled';}
+    }
+    document.getElementById('as-label').textContent='Restored from auto-save';
+  }catch(e){/* ignore */}
+}
+
+function restoreHeader(h){
+  Object.entries(h).forEach(([k,v])=>{
+    const el=document.getElementById('f-'+k);
+    if(!el) return;
+    if(el.classList.contains('toggle-btn')){
+      const isOn=v==='Y';
+      el.classList.toggle('on',isOn);el.classList.toggle('off',!isOn);
+      const lbl=document.getElementById('f-'+k+'-lbl');
+      if(lbl)lbl.textContent=isOn?'Yes':'No';
+    } else { el.value=v||''; }
+  });
+  const dn=document.getElementById('tb-docno');
+  if(dn&&h.DOCNO) dn.value=h.DOCNO;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// COLLECT PAYLOAD
+// ═══════════════════════════════════════════════════════════════════
+function collectPayload(){
+  const hdr={};
+  document.querySelectorAll('[id^="f-"]').forEach(el=>{
+    const k=el.id.replace('f-','');
+    if(el.classList.contains('toggle-btn')) hdr[k]=el.classList.contains('on')?'Y':'N';
+    else if(el.type==='checkbox') hdr[k]=el.checked?'Y':'N';
+    else hdr[k]=el.value;
+  });
+  hdr['DOCNO']=document.getElementById('tb-docno').value;
+  const keys=['items','royalty','tyres','workOrders','taxes','compartments','documents','accountSummary','batteries','exchangeBatteries'];
+  const lines={};
+  keys.forEach((k,i)=>lines[k]=gridData[i]);
+  return {header:hdr,lines,savedAt:new Date().toISOString()};
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EXCEL EXPORT (SheetJS)
+// ═══════════════════════════════════════════════════════════════════
+function exportExcel(){
+  if(typeof XLSX==='undefined'){showToast('SheetJS not loaded. Check internet connection.','error');return;}
+  commitActiveCell();
+  const wb=XLSX.utils.book_new();
+
+  // Sheet 1: Header
+  const hdr=collectPayload().header;
+  const hdrRows=[Object.keys(hdr),Object.values(hdr)];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(hdrRows),'GRN_HEADER');
+
+  // Sheets 2-11: Detail lines
+  const sheetNames=['PUGRN_LINES','PUGRN_LINES1','PUGRN_LINES2','PUGRN_LINES3','PUGRN_LINES4',
+                    'PUGRN_LINES5','PUGRN_LINES6','PUGRN_LINES7','PUGRN_LINES8','PUGRN_LINES9'];
+  gridData.forEach((rows,i)=>{
+    const cols=COLS[i];
+    const header=['DOCNO','SRNO',...cols.map(c=>c.key)];
+    const docno=document.getElementById('f-DOCNO').value||'GRN-DRAFT';
+    const data=rows.map((r,ri)=>[docno,ri+1,...cols.map(c=>r[c.key]===undefined?'':r[c.key])]);
+    const ws=XLSX.utils.aoa_to_sheet([header,...data]);
+    // Style header row width
+    ws['!cols']=[{wch:18},{wch:6},...cols.map(c=>({wch:Math.max(c.key.length,12)}))];
+    XLSX.utils.book_append_sheet(wb,ws,sheetNames[i]);
+  });
+
+  const fname=`GRN_${(document.getElementById('f-DOCNO').value||'DRAFT').replace(/[^a-z0-9_-]/gi,'_')}_${new Date().toISOString().slice(0,10)}.xlsx`;
+  XLSX.writeFile(wb,fname);
+  showToast(`✓ Exported: ${fname}`);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EXCEL IMPORT (SheetJS)
+// ═══════════════════════════════════════════════════════════════════
+function importExcel(event){
+  if(typeof XLSX==='undefined'){showToast('SheetJS not loaded.','error');return;}
+  const file=event.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
+
+      // Read Header sheet
+      const hdrSheet=wb.Sheets['GRN_HEADER'];
+      if(hdrSheet){
+        const rows=XLSX.utils.sheet_to_json(hdrSheet,{header:1});
+        if(rows.length>=2){
+          const keys=rows[0], vals=rows[1];
+          const hdrObj={};
+          keys.forEach((k,i)=>hdrObj[k]=vals[i]===undefined?'':String(vals[i]==='Invalid Date'?'':vals[i]));
+          restoreHeader(hdrObj);
+        }
+      }
+
+      // Read line sheets
+      const sheetNames=['PUGRN_LINES','PUGRN_LINES1','PUGRN_LINES2','PUGRN_LINES3','PUGRN_LINES4',
+                        'PUGRN_LINES5','PUGRN_LINES6','PUGRN_LINES7','PUGRN_LINES8','PUGRN_LINES9'];
+      sheetNames.forEach((sn,i)=>{
+        const ws=wb.Sheets[sn];
+        if(!ws) return;
+        const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false});
+        if(rows.length<2) return;
+        const hdrs=rows[0];
+        const imported=rows.slice(1).map(r=>{
+          const obj=emptyRow(i);
+          hdrs.forEach((h,ci)=>{
+            if(COLS[i].find(c=>c.key===h)) obj[h]=r[ci]===undefined?'':r[ci];
+          });
+          return obj;
+        }).filter(r=>Object.values(r).some(v=>v!==''&&v!==false));
+        if(imported.length) gridData[i]=imported;
+      });
+
+      for(let t=0;t<TAB_COUNT;t++) renderGrid(t);
+      updateTotals();
+      autoSave();
+      showToast(`✓ Imported: ${file.name}`);
+    }catch(err){
+      showToast('Import failed: '+err.message,'error');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+  event.target.value=''; // reset so same file can be re-imported
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// RENDER GRID
+// ═══════════════════════════════════════════════════════════════════
+function renderGrid(tabIdx){
+  const tbody=document.querySelector(`#grid-${tabIdx} tbody`);
+  tbody.innerHTML='';
+  gridData[tabIdx].forEach((row,ri)=>{
+    const tr=document.createElement('tr');
+    const tdR=document.createElement('td');
+    tdR.className='col-row';tdR.textContent=ri+1;tr.appendChild(tdR);
+    COLS[tabIdx].forEach((col,ci)=>{
+      const td=document.createElement('td');
+      const val=row[col.key];
+      if(col.type==='checkbox'){
+        td.innerHTML=`<div class="cell-check"><input type="checkbox"${val?' checked':''} onchange="onCheckChange(${tabIdx},${ri},'${col.key}',this);markDirty()"></div>`;
+      } else {
+        const disp=val===''||val==null?'':String(val);
+        td.innerHTML=`<div class="cell-val" title="${esc(disp)}">${esc(disp)}</div>`;
+        if(!col.readonly) td.onclick=e=>activateCell(e,tabIdx,ri,ci,col,td);
+        else td.style.background='#f5f5f5';
+      }
+      tr.appendChild(td);
+    });
+    const tdA=document.createElement('td');
+    tdA.className='col-act';
+    tdA.innerHTML=`<button class="trash-btn" title="Delete row" onclick="deleteRow(${tabIdx},${ri})">🗑</button>`;
+    tr.appendChild(tdA);
+    tbody.appendChild(tr);
+  });
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ═══════════════════════════════════════════════════════════════════
+// CELL EDITING
+// ═══════════════════════════════════════════════════════════════════
+let activeCell={tabIdx:-1,ri:-1,ci:-1,col:null,td:null};
+let _cellGen=0; // increments each activation — guards stale blur callbacks
+
+function activateCell(e,tabIdx,ri,ci,col,td){
+  if(col.readonly) return;
+  commitActiveCell();
+  activeCell={tabIdx,ri,ci,col,td};
+  const myGen=++_cellGen;          // capture generation for this activation
+  const val=gridData[tabIdx][ri][col.key];
+  td.innerHTML='';
+  if(col.type==='select'){
+    const sel=document.createElement('select');
+    sel.className='cell-select';
+    sel.tabIndex=-1;               // keep out of browser's own tab order
+    (col.opts||[]).forEach(o=>{
+      const opt=document.createElement('option');
+      opt.value=o;opt.textContent=o;
+      if(o==val) opt.selected=true;
+      sel.appendChild(opt);
+    });
+    sel.onchange=()=>{gridData[tabIdx][ri][col.key]=sel.value;autoCalc(tabIdx,ri);updateTotals();markDirty();};
+    sel.onblur=()=>{if(_cellGen===myGen) commitActiveCell();};  // only if still active
+    sel.onkeydown=ev=>handleCellKey(ev,tabIdx,ri,ci);
+    td.appendChild(sel);sel.focus();
+  } else {
+    const inp=document.createElement('input');
+    inp.className='cell-input';
+    inp.tabIndex=-1;               // keep out of browser's own tab order
+    inp.type=col.type==='number'?'number':col.type==='date'?'date':'text';
+    inp.value=val==null?'':val;
+    inp.oninput=()=>{gridData[tabIdx][ri][col.key]=col.type==='number'?parseFloat(inp.value)||0:inp.value;autoCalc(tabIdx,ri);updateTotals();markDirty();};
+    inp.onblur=()=>{if(_cellGen===myGen) commitActiveCell();};  // only if still active
+    inp.onkeydown=ev=>handleCellKey(ev,tabIdx,ri,ci);
+    td.appendChild(inp);inp.focus();
+    if(inp.type!=='date') inp.select();
+  }
+}
+
+function handleCellKey(ev,tabIdx,ri,ci){
+  if(ev.key==='Escape'){ev.preventDefault();commitActiveCell();return;}
+
+  if(ev.key==='Tab'||ev.key==='Enter'){
+    ev.preventDefault();
+    ev.stopPropagation();
+    const backward=ev.shiftKey&&ev.key==='Tab';
+    commitActiveCell();
+
+    const cols=COLS[tabIdx];
+    let nri=ri, nci=ci+(backward?-1:1);
+
+    // ── Walk forward/backward skipping readonly cols, wrapping rows ──────────
+    const limit=cols.length*2+2;   // safety cap against infinite loop
+    for(let guard=0;guard<limit;guard++){
+      if(nci>=cols.length){nci=0;nri++;}        // wrap forward → next row
+      else if(nci<0){nci=cols.length-1;nri--;}  // wrap backward → prev row
+      if(nri<0){nri=0;nci=0;break;}             // already at very first cell
+      if(nri>=gridData[tabIdx].length){addRow(tabIdx);nri=gridData[tabIdx].length-1;}
+      if(!cols[nci].readonly) break;             // found an editable column ✓
+      nci+=(backward?-1:1);                     // column is readonly, keep walking
+    }
+
+    const destRi=nri, destCi=nci;
+    requestAnimationFrame(()=>{        // wait for addRow DOM re-render if needed
+      const tbody=document.querySelector(`#grid-${tabIdx} tbody`);
+      const tr=tbody&&tbody.rows[destRi];
+      if(tr){const nextTd=tr.cells[destCi+1];if(nextTd) nextTd.click();}
+    });
+    return;
+  }
+
+  if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
+    ev.preventDefault();
+    commitActiveCell();
+    const nri=ri+(ev.key==='ArrowDown'?1:-1);
+    if(nri>=0&&nri<gridData[tabIdx].length){
+      requestAnimationFrame(()=>{
+        const tbody=document.querySelector(`#grid-${tabIdx} tbody`);
+        const tr=tbody&&tbody.rows[nri];
+        if(tr){const nextTd=tr.cells[ci+1];if(nextTd) nextTd.click();}
+      });
+    }
+  }
+}
+
+function commitActiveCell(){
+  const {tabIdx,ri,ci,col,td}=activeCell;
+  if(tabIdx<0||!td) return;
+  // Neutralise blur/keydown on the live element BEFORE removing it from DOM
+  // — prevents stale async blur from firing after the next cell is already active
+  const live=td.querySelector('input,select');
+  if(live){live.onblur=null;live.onkeydown=null;}
+  if(col&&col.type!=='checkbox'){
+    const val=gridData[tabIdx]?.[ri]?.[col?.key];
+    const disp=val===''||val==null?'':String(val);
+    td.innerHTML=`<div class="cell-val" title="${esc(disp)}">${esc(disp)}</div>`;
+    if(!col.readonly) td.onclick=e=>activateCell(e,tabIdx,ri,ci,col,td);
+    else td.style.background='#f5f5f5';
+  }
+  activeCell={tabIdx:-1,ri:-1,ci:-1,col:null,td:null};
+}
+
+function onCheckChange(tabIdx,ri,key,el){gridData[tabIdx][ri][key]=el.checked;}
+
+// ═══════════════════════════════════════════════════════════════════
+// AUTO CALC (Items tab)
+// ═══════════════════════════════════════════════════════════════════
+function autoCalc(tabIdx,ri){
+  if(tabIdx!==0) return;
+  const row=gridData[0][ri];
+  const q=parseFloat(row.BILL_QTY)||0,r=parseFloat(row.BASIC_RATE)||0;
+  const gross=q*r;
+  const gstMode=document.getElementById('f-GST_MODE').value;
+  let cgst=0,sgst=0,igst=0;
+  if(gstMode==='CGST+SGST'){cgst=r2(gross*0.09);sgst=r2(gross*0.09);}
+  else if(gstMode==='IGST'){igst=r2(gross*0.18);}
+  row.GROSS_AMT=r2(gross);row.CGST_AMT=cgst;row.SGST_AMT=sgst;row.IGST_AMT=igst;
+  row.NET_AMOUNT=r2(gross+cgst+sgst+igst);
+  const tbody=document.querySelector('#grid-0 tbody');
+  const tr=tbody?.rows[ri];
+  if(!tr) return;
+  [7,8,9,10,11].forEach(ci=>{
+    const col=COLS[0][ci],td=tr.cells[ci+1];
+    if(td&&!(activeCell.tabIdx===0&&activeCell.ri===ri&&activeCell.ci===ci)){
+      const v=row[col.key];
+      td.innerHTML=`<div class="cell-val">${esc(v==null?'':String(v))}</div>`;
+      td.style.background='#f5f5f5';
+    }
+  });
+}
+function recalcAll(){for(let ri=0;ri<gridData[0].length;ri++) autoCalc(0,ri);updateTotals();}
+function r2(n){return Math.round(n*100)/100;}
+
+// ═══════════════════════════════════════════════════════════════════
+// TOTALS
+// ═══════════════════════════════════════════════════════════════════
+function updateTotals(){
+  let qty=0,gross=0,cgst=0,sgst=0,igst=0,net=0;
+  gridData[0].forEach(r=>{
+    qty+=parseFloat(r.QTY)||0;gross+=parseFloat(r.GROSS_AMT)||0;
+    cgst+=parseFloat(r.CGST_AMT)||0;sgst+=parseFloat(r.SGST_AMT)||0;
+    igst+=parseFloat(r.IGST_AMT)||0;net+=parseFloat(r.NET_AMOUNT)||0;
+  });
+  document.getElementById('tot-rows').textContent=gridData[0].length;
+  ['tot-qty','tot-gross','tot-cgst','tot-sgst','tot-igst','tot-net']
+    .forEach((id,i)=>document.getElementById(id).textContent=r2([qty,gross,cgst,sgst,igst,net][i]).toFixed(2));
+  document.getElementById('f-TOTAL_QTY').value=r2(qty);
+  document.getElementById('f-TOTAL_AMOUNT').value=r2(gross);
+  document.getElementById('f-TOTAL_CGST').value=r2(cgst);
+  document.getElementById('f-TOTAL_SGST').value=r2(sgst);
+  document.getElementById('f-TOTAL_IGST').value=r2(igst);
+  document.getElementById('f-TOTAL_LANDED').value=r2(net);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ADD / DELETE ROWS
+// ═══════════════════════════════════════════════════════════════════
+function addRow(tabIdx){
+  commitActiveCell();
+  gridData[tabIdx].push(emptyRow(tabIdx));
+  renderGrid(tabIdx);updateTotals();markDirty();
+  document.querySelector(`#pane-${tabIdx} .grid-wrap`).scrollTop=9999;
+}
+function deleteRow(tabIdx,ri){
+  if(!confirm(`Delete row ${ri+1}?`)) return;
+  gridData[tabIdx].splice(ri,1);
+  if(!gridData[tabIdx].length) gridData[tabIdx].push(emptyRow(tabIdx));
+  renderGrid(tabIdx);updateTotals();markDirty();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════════════
+document.querySelectorAll('.tab-item').forEach(el=>
+  el.addEventListener('click',()=>switchTab(parseInt(el.dataset.tab))));
+
+function switchTab(idx){
+  commitActiveCell();activeTab=idx;
+  document.querySelectorAll('.tab-item').forEach(el=>el.classList.toggle('active',parseInt(el.dataset.tab)===idx));
+  document.querySelectorAll('.tab-pane').forEach((p,i)=>p.classList.toggle('active',i===idx));
+}
+function scrollTabs(dir){
+  const strip=document.getElementById('tab-strip'),outer=document.getElementById('tab-scroll');
+  const max=Math.max(0,strip.scrollWidth-outer.clientWidth);
+  tabScrollOffset=Math.max(0,Math.min(max,tabScrollOffset+dir*140));
+  strip.style.transform=`translateX(-${tabScrollOffset}px)`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HEADER / CARD COLLAPSE
+// ═══════════════════════════════════════════════════════════════════
+let hdrOpen=true;
+function toggleHdr(){
+  hdrOpen=!hdrOpen;
+  document.getElementById('hdr-body').style.display=hdrOpen?'':'none';
+  const ch=document.getElementById('hdr-chevron');
+  ch.classList.toggle('open',hdrOpen);ch.classList.toggle('closed',!hdrOpen);
+}
+function toggleCard(head){
+  const body=head.nextElementSibling;
+  const open=body.style.display!=='none';
+  body.style.display=open?'none':'';
+  const ch=head.querySelector('.chevron');
+  if(ch){ch.classList.toggle('open',!open);ch.classList.toggle('closed',open);}
+}
+function toggleField(btn){
+  const on=btn.classList.contains('on');
+  btn.classList.toggle('on',!on);btn.classList.toggle('off',on);
+  const lbl=document.getElementById(btn.id+'-lbl');
+  if(lbl)lbl.textContent=!on?'Yes':'No';
+  markDirty();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// VALIDATION (legacy stub — all logic now in VE above)
+// ═══════════════════════════════════════════════════════════════════
+function validate(){
+  return VE.validateAll();
+  let ok=true;
+  ['f-DOCNO','f-DOCDATE','f-SUPPLIER_ID'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el) return;
+    const empty=!el.value.trim();
+    el.classList.toggle('invalid',empty);
+    if(empty) ok=false;
+  });
+  return ok;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SAVE / SUBMIT / NEW / CANCEL / PRINT
+// ═══════════════════════════════════════════════════════════════════
+function saveDoc(submit){
+  commitActiveCell();
+  if(submit){
+    const ok = VE.validateAll();
+    if(!ok){
+      // scroll panel into view
+      const panel=document.getElementById('val-panel');
+      panel.style.display='block';
+      if(!valPanelOpen){valPanelOpen=true;document.getElementById('val-list').style.display='';document.getElementById('val-panel-chevron').textContent='▲';}
+      panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+      showToast(`⚠ ${Object.keys(VE.errs).length} validation error(s) — see panel below toolbar`,'error');
+      return;
+    }
+    VE.clearAll();
+  }
+  autoSave();
+  const badge=document.getElementById('status-badge');
+  if(submit){
+    badge.textContent='Saved';badge.className='status-badge status-saved';
+    showToast('✓ GRN submitted & saved successfully');
+  } else {
+    showToast('✓ Draft saved to browser storage');
+  }
+}
+function newDoc(){
+  if(!confirm('Start a new GRN? All unsaved data will be cleared.')) return;
+  localStorage.removeItem(LS_KEY);
+  document.querySelectorAll('[id^="f-"]').forEach(el=>{if(el.tagName==='INPUT'&&el.type!=='checkbox')el.value='';else if(el.tagName==='SELECT')el.selectedIndex=0;});
+  document.getElementById('f-DOCNO').value='';
+  document.getElementById('f-DOCDATE').value='';
+  document.getElementById('tb-docno').value='';
+  const badge=document.getElementById('status-badge');
+  badge.textContent='Draft';badge.className='status-badge status-draft';
+  initGrids(true);
+  showToast('New GRN started');
+}
+function cancelDoc(){
+  if(!confirm('Cancel this GRN?')) return;
+  const badge=document.getElementById('status-badge');
+  badge.textContent='Cancelled';badge.className='status-badge status-cancelled';
+  markDirty();autoSave();showToast('GRN cancelled');
+}
+function printDoc(){window.print();}
+
+// ═══════════════════════════════════════════════════════════════════
+// SCHEMA MODAL
+// ═══════════════════════════════════════════════════════════════════
+function buildSchemaModal(){
+  const tabNames=Object.keys(DDL);
+  const btnCont=document.getElementById('schema-tab-btns');
+  const blkCont=document.getElementById('schema-blocks');
+  btnCont.innerHTML='';blkCont.innerHTML='';
+  tabNames.forEach((name,i)=>{
+    const btn=document.createElement('button');
+    btn.className='schema-tab'+(i===0?' active':'');
+    btn.textContent=name;
+    btn.onclick=()=>{
+      document.querySelectorAll('.schema-tab').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.schema-block').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('sb-'+name).classList.add('active');
+    };
+    btnCont.appendChild(btn);
+    const blk=document.createElement('div');
+    blk.className='schema-block'+(i===0?' active':'');
+    blk.id='sb-'+name;
+    blk.innerHTML=`<pre>${esc(DDL[name])}</pre>`;
+    blkCont.appendChild(blk);
+  });
+}
+function openSchema(){document.getElementById('schema-modal').classList.add('open');}
+function closeSchema(){document.getElementById('schema-modal').classList.remove('open');}
+document.getElementById('schema-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSchema();});
+
+// ═══════════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════════
+let toastT;
+function showToast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=type==='error'?'#bb0000':'#1d6f42';
+  t.classList.add('show');clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CLICK OUTSIDE TO COMMIT
+// ═══════════════════════════════════════════════════════════════════
+document.addEventListener('mousedown',e=>{
+  if(activeCell.tabIdx<0) return;
+  if(!e.target.closest('.cell-input,.cell-select')) commitActiveCell();
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// TAB KEY — HEADER FIELD NAVIGATION
+// Header fields already have tabindex 1-25, so browser handles natural
+// Tab order automatically. We just ensure cards are open so they're reachable.
+// ═══════════════════════════════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  // Shift+F5 = Export Excel shortcut
+  if(e.shiftKey&&e.key==='F5'){e.preventDefault();exportExcel();}
+  // Escape closes schema modal
+  if(e.key==='Escape') closeSchema();
+});
+
+// ═══════════════════════════════════════════════════════════════════
+// SUPPLIER MASTER TABLE  (mock data — replace with API fetch)
+// Oracle table: SUPPLIER_MASTER
+// ═══════════════════════════════════════════════════════════════════
+let SUPPLIER_MASTER = [];  // loaded from Oracle via /api/suppliers
+
+// ── SUPPLIER LOOKUP STATE ─────────────────────────────────────────
+let lookupSelected = null;
+let lookupHighlight = -1;
+
+// ── LOAD SUPPLIER MASTER FROM ORACLE API ─────────────────────────
+const API_BASE = 'http://192.168.0.25:3000/api';  // Production: app server IP + Node.js port
+let supplierLoadState = 'idle'; // idle | loading | loaded | error
+
+async function loadSupplierMaster() {
+  supplierLoadState = 'loading';
+  updateSupplierLoadUI();
+  try {
+    const res = await fetch(`${API_BASE}/suppliers`, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    SUPPLIER_MASTER = await res.json();
+    supplierLoadState = 'loaded';
+    updateSupplierLoadUI();
+    console.log(`✓ Loaded ${SUPPLIER_MASTER.length} suppliers from Oracle`);
+  } catch (err) {
+    supplierLoadState = 'error';
+    updateSupplierLoadUI();
+    console.warn('Supplier API unavailable — using offline mode:', err.message);
+    // Graceful fallback: keep any previously cached data
+    if (!SUPPLIER_MASTER.length) {
+      SUPPLIER_MASTER = getCachedSuppliers();
+    }
+  }
+}
+
+function getCachedSuppliers() {
+  try {
+    const c = localStorage.getItem('GRN_SUPPLIER_CACHE');
+    return c ? JSON.parse(c) : [];
+  } catch { return []; }
+}
+
+function cacheSuppliers() {
+  try { localStorage.setItem('GRN_SUPPLIER_CACHE', JSON.stringify(SUPPLIER_MASTER)); } catch {}
+}
+
+function updateSupplierLoadUI() {
+  const btn = document.getElementById('lookup-btn-main');
+  if (!btn) return;
+  const icons = { idle:'🔍', loading:'⏳', loaded:'🔍', error:'⚠️' };
+  const titles = {
+    idle: 'Search Supplier Master (F4)',
+    loading: 'Loading suppliers from Oracle…',
+    loaded: `${SUPPLIER_MASTER.length} suppliers loaded — click to search`,
+    error: 'Oracle API offline — using cached data. Click to browse.'
+  };
+  btn.textContent = icons[supplierLoadState];
+  btn.title = titles[supplierLoadState];
+  btn.style.background = supplierLoadState === 'error' ? '#c0392b' :
+                          supplierLoadState === 'loading' ? '#e07b00' : '';
+}
+
+async function reloadSuppliers() {
+  await loadSupplierMaster();
+  if (supplierLoadState === 'loaded') {
+    cacheSuppliers();
+    showToast(`✓ ${SUPPLIER_MASTER.length} suppliers refreshed from Oracle`);
+    renderLookupGrid(document.getElementById('lookup-search').value);
+  } else {
+    showToast('⚠ Could not reach Oracle API — check server', 'error');
+  }
+}
+
+// ── OPEN / CLOSE ──────────────────────────────────────────────────
+function openSupplierLookup() {
+  lookupSelected = null; lookupHighlight = -1;
+  document.getElementById('lookup-modal').classList.add('open');
+  const existingVal = document.getElementById('f-SUPPLIER_ID').value.trim();
+  const searchEl = document.getElementById('lookup-search');
+  searchEl.value = existingVal;
+  if (SUPPLIER_MASTER.length === 0) {
+    document.getElementById('lookup-tbody').innerHTML =
+      '<tr><td colspan="9" class="lk-empty">⏳ Loading suppliers from Oracle database…</td></tr>';
+    loadSupplierMaster().then(() => renderLookupGrid(existingVal));
+  } else {
+    renderLookupGrid(existingVal);
+  }
+  setTimeout(() => searchEl.focus(), 60);
+}
+function closeSupplierLookup(){
+  document.getElementById('lookup-modal').classList.remove('open');
+  document.getElementById('lookup-search').value='';
+}
+
+// ── RENDER FILTERED GRID ──────────────────────────────────────────
+function renderLookupGrid(q){
+  const term = (q||'').toLowerCase().trim();
+  const rows = term
+    ? SUPPLIER_MASTER.filter(s =>
+        s.SUPPLIER_ID.toLowerCase().includes(term) ||
+        s.SUPPLIER_NAME.toLowerCase().includes(term) ||
+        s.CITY.toLowerCase().includes(term) ||
+        s.STATE.toLowerCase().includes(term) ||
+        s.SUPPLIER_GSTNO.toLowerCase().includes(term))
+    : SUPPLIER_MASTER;
+
+  document.getElementById('lookup-count').textContent =
+    `Showing ${rows.length} of ${SUPPLIER_MASTER.length} suppliers`;
+
+  const tbody = document.getElementById('lookup-tbody');
+  if(!rows.length){
+    tbody.innerHTML=`<tr><td colspan="9" class="lk-empty">No suppliers found for "<strong>${esc(q)}</strong>"</td></tr>`;
+    document.getElementById('lookup-select-btn').disabled=true;
+    return;
+  }
+
+  const typeTag = t => {
+    const cls = t==='Registered'?'lk-tag-reg':t==='Unregistered'?'lk-tag-unreg':'lk-tag-comp';
+    return `<span class="lk-tag ${cls}">${t.slice(0,4)}</span>`;
+  };
+
+  tbody.innerHTML = rows.map((s,i)=>`
+    <tr data-idx="${i}" data-id="${esc(s.SUPPLIER_ID)}"
+        onclick="selectLookupRow(${i},this)"
+        ondblclick="selectLookupRow(${i},this);confirmLookupSelection()">
+      <td class="lk-id">${highlight(s.SUPPLIER_ID,term)}</td>
+      <td>${highlight(s.SUPPLIER_NAME,term)}</td>
+      <td>${typeTag(s.SUPPLIER_TYPE)}</td>
+      <td style="text-align:center;font-weight:700">${esc(s.SUPPLIER_GROUP)}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(s.SUPPLIER_ADDRESS)}</td>
+      <td style="font-family:monospace;font-size:11px">${highlight(s.SUPPLIER_GSTNO||'—',term)}</td>
+      <td>${highlight(s.CITY,term)}</td>
+      <td>${highlight(s.STATE,term)}</td>
+      <td style="font-size:11px">${esc(s.CONTACT_NO)}</td>
+    </tr>`).join('');
+
+  lookupHighlight = -1;
+  lookupSelected = null;
+  document.getElementById('lookup-select-btn').disabled=true;
+
+  // If only 1 match, auto-highlight it
+  if(rows.length===1){
+    const firstRow = tbody.querySelector('tr');
+    if(firstRow) selectLookupRow(0, firstRow);
+  }
+}
+
+// ── HIGHLIGHT MATCHING TEXT ───────────────────────────────────────
+function highlight(text,term){
+  if(!term) return esc(text);
+  const re = new RegExp('('+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  return esc(text).replace(re,'<mark style="background:#fff176;padding:0 1px;border-radius:2px">$1</mark>');
+}
+
+// ── ROW SELECTION ─────────────────────────────────────────────────
+function selectLookupRow(idx, tr){
+  document.querySelectorAll('#lookup-tbody tr').forEach(r=>r.classList.remove('lk-selected'));
+  tr.classList.add('lk-selected');
+  const id = tr.dataset.id;
+  lookupSelected = SUPPLIER_MASTER.find(s=>s.SUPPLIER_ID===id);
+  lookupHighlight = idx;
+  document.getElementById('lookup-select-btn').disabled=false;
+}
+
+// ── KEYBOARD NAV INSIDE LOOKUP ────────────────────────────────────
+function lookupKeyNav(e){
+  const rows = document.querySelectorAll('#lookup-tbody tr');
+  if(!rows.length) return;
+  if(e.key==='ArrowDown'){ e.preventDefault(); lookupHighlight=Math.min(lookupHighlight+1,rows.length-1); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); lookupHighlight=Math.max(lookupHighlight-1,0); }
+  else if(e.key==='Enter'){ e.preventDefault(); if(lookupSelected) confirmLookupSelection(); return; }
+  else if(e.key==='Escape'){ closeSupplierLookup(); return; }
+  else return;
+  if(lookupHighlight>=0){
+    rows.forEach(r=>r.classList.remove('lk-selected'));
+    const tr=rows[lookupHighlight];
+    tr.classList.add('lk-selected');
+    tr.scrollIntoView({block:'nearest'});
+    lookupSelected = SUPPLIER_MASTER.find(s=>s.SUPPLIER_ID===tr.dataset.id);
+    document.getElementById('lookup-select-btn').disabled=false;
+  }
+}
+
+// ── CONFIRM SELECTION — fills all supplier fields ─────────────────
+function confirmLookupSelection(){
+  if(!lookupSelected) return;
+  const s = lookupSelected;
+
+  // Fill all related header fields
+  setField('f-SUPPLIER_ID',      s.SUPPLIER_ID);
+  setField('f-SUPPLIER_NAME',    s.SUPPLIER_NAME);
+  setField('f-SUPPLIER_ADDRESS', s.SUPPLIER_ADDRESS);
+  setField('f-SUPPLIER_GSTNO',   s.SUPPLIER_GSTNO);
+  setField('f-SUPPLIER_CONTACT', s.CONTACT_NO);
+  setField('f-SUPPLIER_EMAIL',   s.EMAIL);
+  setField('f-SUPPLIER_CITY',    s.CITY);
+  setField('f-SUPPLIER_STATE',   s.STATE);
+
+  // Dropdowns
+  setSelect('f-SUPPLIER_TYPE',  s.SUPPLIER_TYPE);
+  setSelect('f-SUPPLIER_GROUP', s.SUPPLIER_GROUP);
+
+  // Name chip under the ID field
+  const chip = document.getElementById('supplier-name-chip');
+  chip.textContent = '✓ ' + s.SUPPLIER_NAME;
+  chip.className = 'supplier-chip visible';
+
+  markDirty();
+  closeSupplierLookup();
+
+  // Re-validate the supplier field immediately
+  VE.validateField('f-SUPPLIER_ID');
+  VE.validateField('f-SUPPLIER_GSTNO');
+
+  showToast(`✓ Supplier selected: ${s.SUPPLIER_NAME}`);
+  // Move focus to next logical field
+  setTimeout(()=>document.getElementById('f-ORGPO_NO')?.focus(), 80);
+}
+
+function setField(id, val){
+  const el = document.getElementById(id);
+  if(el) el.value = val || '';
+}
+function setSelect(id, val){
+  const el = document.getElementById(id);
+  if(!el) return;
+  for(let i=0;i<el.options.length;i++){
+    if(el.options[i].value===val||el.options[i].text===val){ el.selectedIndex=i; break; }
+  }
+}
+
+// ── TYPE-AHEAD: show suggestions as user types ────────────────────
+let typeAheadTimer;
+function supplierTypeAhead(val){
+  clearTimeout(typeAheadTimer);
+  const chip = document.getElementById('supplier-name-chip');
+  // If empty, clear chip
+  if(!val.trim()){chip.className='supplier-chip';return;}
+  // Exact match?
+  const exact = SUPPLIER_MASTER.find(s=>s.SUPPLIER_ID.toLowerCase()===val.trim().toLowerCase());
+  if(exact){
+    // Auto-fill on exact ID match
+    typeAheadTimer=setTimeout(()=>{ lookupSelected=exact; confirmLookupSelection(); },400);
+    return;
+  }
+  // Partial — show count hint in chip
+  const matches = SUPPLIER_MASTER.filter(s=>
+    s.SUPPLIER_ID.toLowerCase().includes(val.toLowerCase()) ||
+    s.SUPPLIER_NAME.toLowerCase().includes(val.toLowerCase()));
+  if(matches.length){
+    chip.textContent=`${matches.length} match${matches.length>1?'es':''} — press F4 or 🔍 to select`;
+    chip.className='supplier-chip visible';
+    chip.style.background='#fff3e0';chip.style.color='#8a4e00';chip.style.borderColor='#f5d49a';
+  } else {
+    chip.textContent='No supplier found — press 🔍 to browse all';
+    chip.className='supplier-chip visible';
+    chip.style.background='#ffebee';chip.style.color='#bb0000';chip.style.borderColor='#f0b0b0';
+  }
+}
+
+// Close lookup on overlay click
+document.getElementById('lookup-modal').addEventListener('click', e=>{
+  if(e.target===e.currentTarget) closeSupplierLookup();
+});
+
+// ── HOW TO CONNECT TO REAL ORACLE BACKEND ─────────────────────────
+// Replace SUPPLIER_MASTER array above with a fetch call:
+//
+// async function loadSupplierMaster() {
+//   const res = await fetch('/api/suppliers');      // your Node/Java API
+//   SUPPLIER_MASTER = await res.json();
+// }
+// Call loadSupplierMaster() inside initGrids().
+//
+// Oracle query behind the API:
+// SELECT SUPPLIER_ID, SUPPLIER_NAME, SUPPLIER_TYPE, SUPPLIER_GROUP,
+//        SUPPLIER_ADDRESS, SUPPLIER_GSTNO, CONTACT_NO, EMAIL, CITY, STATE
+// FROM   SUPPLIER_MASTER
+// WHERE  ACTIVE_YN = 'Y'
+// ORDER  BY SUPPLIER_NAME;
+
+// ═══════════════════════════════════════════════════════════════════
+// VALIDATION ENGINE (VE)
+// Mirrors ERP business rules — field, cross-field, grid & business
+// ═══════════════════════════════════════════════════════════════════
+const VE = {
+  errs: {},          // { ruleKey: {label, msgs, goto} }
+  panelOpen: true,
+
+  // ── helpers ────────────────────────────────────────────────────
+  hdr() {
+    const h = {};
+    document.querySelectorAll('[id^="f-"]').forEach(el => {
+      if(el.classList.contains('toggle-btn')) h[el.id] = el.classList.contains('on') ? 'Y' : 'N';
+      else h[el.id] = (el.value || '').trim();
+    });
+    return h;
+  },
+  toDate(s) { const d = new Date(s); return isNaN(d) ? null : d; },
+  isFinYearDate(dateStr, finYear) {
+    if(!dateStr || !finYear) return true;
+    const d = new Date(dateStr);
+    const m = finYear.match(/^(\d{4})-(\d{2})$/);
+    if(!m) return true;
+    const fy = parseInt(m[1]), sy = fy + 1;
+    const start = new Date(`${fy}-04-01`), end = new Date(`${sy}-03-31`);
+    return d >= start && d <= end;
+  },
+  isValidGSTIN(v) { return /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/.test(v); },
+
+  // ── HEADER RULE DEFINITIONS ────────────────────────────────────
+  hdrRules: {
+    'f-DOCNO': [
+      { fn: v => v !== '',                                   msg: 'Document Number is required' },
+      { fn: v => v.length >= 3,                             msg: 'Doc No must be at least 3 characters' },
+      { fn: v => /^[A-Z0-9/_\-]{1,20}$/i.test(v),           msg: 'Doc No: only letters, digits, -, /, _ allowed (max 20)' },
+    ],
+    'f-DOCDATE': [
+      { fn: v => v !== '',                                   msg: 'Document Date is required' },
+      { fn: v => !!new Date(v) && !isNaN(new Date(v)),       msg: 'Document Date is not a valid date' },
+      { fn: v => new Date(v) <= new Date(),                  msg: 'Document Date cannot be a future date' },
+      { fn: (v,h) => VE.isFinYearDate(v, h['f-FIN_YEAR']),  msg: 'Document Date must fall within the selected Financial Year' },
+    ],
+    'f-FIN_YEAR': [
+      { fn: v => v !== '',                                   msg: 'Financial Year is required' },
+      { fn: v => /^\d{4}-\d{2}$/.test(v),                   msg: 'Financial Year format must be YYYY-YY  (e.g. 2024-25)' },
+      { fn: v => {
+          const m=v.match(/^(\d{4})-(\d{2})$/);
+          return !m || (parseInt(m[1].slice(2))+1)===parseInt(m[2]);
+        },                                                   msg: 'Financial Year: end year must be start year + 1  (e.g. 2024-25)' },
+    ],
+    'f-SUPPLIER_ID': [
+      { fn: v => v !== '',                                   msg: 'Supplier ID is required' },
+      { fn: v => v.length >= 2,                             msg: 'Supplier ID must be at least 2 characters' },
+    ],
+    'f-SUPPLIER_GSTNO': [
+      { fn: (v,h) => {
+          if(h['f-SUPPLIER_TYPE'] === 'Unregistered') return true;
+          if(!v) return true; // optional unless registered with GST
+          return VE.isValidGSTIN(v.toUpperCase());
+        },                                                   msg: 'GSTIN format invalid — must be 15 chars, e.g. 27AABCU9603R1ZX' },
+      { fn: (v,h) => {
+          if(!v || h['f-SUPPLIER_TYPE'] !== 'Registered') return true;
+          const stateCode = parseInt(v.substring(0,2));
+          return stateCode >= 1 && stateCode <= 38;
+        },                                                   msg: 'GSTIN state code (first 2 digits) is invalid' },
+    ],
+    'f-ORGPO_NO': [
+      { fn: (v,h) => h['f-PO_YN'] !== 'Y' || v !== '',     msg: 'Original PO Number is required when PO Available = Yes' },
+    ],
+    'f-ORGPO_DATE': [
+      { fn: (v,h) => !h['f-ORGPO_NO'] || !!v,              msg: 'PO Date is required when Original PO No is entered' },
+      { fn: (v,h) => {
+          if(!v || !h['f-DOCDATE']) return true;
+          return VE.toDate(v) <= VE.toDate(h['f-DOCDATE']);
+        },                                                   msg: 'PO Date cannot be after Document Date' },
+    ],
+    'f-AMDPO_NO': [],
+    'f-AMDPO_DATE': [
+      { fn: (v,h) => !h['f-AMDPO_NO'] || !!v,              msg: 'Amended PO Date required when Amended PO No is entered' },
+      { fn: (v,h) => {
+          if(!v || !h['f-ORGPO_DATE']) return true;
+          return VE.toDate(v) >= VE.toDate(h['f-ORGPO_DATE']);
+        },                                                   msg: 'Amended PO Date must be on or after Original PO Date' },
+      { fn: (v,h) => {
+          if(!v || !h['f-DOCDATE']) return true;
+          return VE.toDate(v) <= VE.toDate(h['f-DOCDATE']);
+        },                                                   msg: 'Amended PO Date cannot be after Document Date' },
+    ],
+    'f-INVOICE_NO': [
+      { fn: (v,h) => h['f-PO_YN'] !== 'Y' || v !== '',     msg: 'Invoice Number is required when PO is available' },
+    ],
+    'f-INVOICE_DATE': [
+      { fn: (v,h) => !h['f-INVOICE_NO'] || !!v,            msg: 'Invoice Date is required when Invoice No is entered' },
+      { fn: (v,h) => {
+          if(!v || !h['f-DOCDATE']) return true;
+          return VE.toDate(v) <= VE.toDate(h['f-DOCDATE']);
+        },                                                   msg: 'Invoice Date cannot be after Document Date' },
+      { fn: (v,h) => {
+          if(!v || !h['f-ORGPO_DATE']) return true;
+          return VE.toDate(v) >= VE.toDate(h['f-ORGPO_DATE']);
+        },                                                   msg: 'Invoice Date should not be before Original PO Date' },
+    ],
+    'f-LR_NO': [
+      { fn: (v,h) => h['f-TRANSPORT_TYPE'] !== 'Road' || v !== '',
+                                                             msg: 'LR Number is mandatory for Road transport' },
+    ],
+    'f-LR_DATE': [
+      { fn: (v,h) => !h['f-LR_NO'] || !!v,                 msg: 'LR Date is required when LR Number is entered' },
+      { fn: (v,h) => {
+          if(!v || !h['f-DOCDATE']) return true;
+          return VE.toDate(v) <= VE.toDate(h['f-DOCDATE']);
+        },                                                   msg: 'LR Date cannot be after Document Date' },
+    ],
+    'f-VEHNO': [
+      { fn: (v,h) => h['f-TRANSPORT_TYPE'] !== 'Road' || v !== '',
+                                                             msg: 'Vehicle Number is mandatory for Road transport' },
+      { fn: (v,h) => !v || /^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{4}$/i.test(v),
+                                                             msg: 'Vehicle No format invalid (e.g. MH12AB1234)' },
+    ],
+    'f-HIREDVEHICAL_NO': [
+      { fn: (v,h) => !v || /^[A-Z]{2}[0-9]{1,2}[A-Z]{1,3}[0-9]{4}$/i.test(v),
+                                                             msg: 'Hired Vehicle No format invalid (e.g. MH12AB1234)' },
+    ],
+    'f-MRN_NO': [],
+    'f-GST_MODE': [
+      { fn: v => v !== '',                                   msg: 'GST Mode is required' },
+    ],
+  },
+
+  // related fields — if one changes, re-validate these too
+  related: {
+    'f-PO_YN':         ['f-ORGPO_NO','f-INVOICE_NO'],
+    'f-TRANSPORT_TYPE':['f-LR_NO','f-LR_DATE','f-VEHNO'],
+    'f-ORGPO_NO':      ['f-ORGPO_DATE','f-INVOICE_DATE'],
+    'f-ORGPO_DATE':    ['f-AMDPO_DATE','f-INVOICE_DATE'],
+    'f-AMDPO_NO':      ['f-AMDPO_DATE'],
+    'f-INVOICE_NO':    ['f-INVOICE_DATE'],
+    'f-LR_NO':         ['f-LR_DATE'],
+    'f-DOCDATE':       ['f-ORGPO_DATE','f-AMDPO_DATE','f-INVOICE_DATE','f-LR_DATE'],
+    'f-SUPPLIER_TYPE': ['f-SUPPLIER_GSTNO'],
+  },
+
+  // ── GRID ROW RULE DEFINITIONS ─────────────────────────────────
+  gridRules: {
+    0: { // Items
+      ITEM_CODE:  [{ fn: v => String(v||'').trim() !== '',  msg: 'Item Code is required' }],
+      BILL_QTY:   [{ fn: v => parseFloat(v) > 0,           msg: 'Bill Qty must be greater than 0' }],
+      QTY:        [{ fn: v => parseFloat(v) > 0,           msg: 'Received Qty must be greater than 0' },
+                   { fn: (v,r) => !r.PO_QTY || parseFloat(v) <= parseFloat(r.PO_QTY)*1.10,
+                                                            msg: 'Qty exceeds PO Qty by more than 10% tolerance' }],
+      BASIC_RATE: [{ fn: v => parseFloat(v) > 0,           msg: 'Basic Rate must be greater than 0' }],
+      INV_UOM:    [{ fn: v => String(v||'').trim() !== '',  msg: 'Unit of Measure is required' }],
+    },
+    1: { // Royalty
+      ROYALITY_NO: [{ fn: v => String(v||'').trim() !== '', msg: 'Royalty Number is required' }],
+      ROYALITY_QTY:[{ fn: v => parseFloat(v) > 0,          msg: 'Royalty Qty must be > 0' }],
+      ROYALITY_DATE:[{ fn: (v,r) => !r.ROYALITY_VALIDTO || !v ||
+                        VE.toDate(v) <= VE.toDate(r.ROYALITY_VALIDTO),
+                                                            msg: 'Royalty Date cannot be after Valid To date' }],
+    },
+    3: { // Work Orders
+      WO_NO:  [{ fn: v => String(v||'').trim() !== '',      msg: 'WO Number is required' }],
+      WO_QTY: [{ fn: v => parseFloat(v) > 0,               msg: 'WO Qty must be > 0' }],
+      WO_RATE:[{ fn: v => parseFloat(v) > 0,               msg: 'WO Rate must be > 0' }],
+    },
+    4: { // Taxes
+      TAX_NAME:     [{ fn: v => String(v||'').trim() !== '', msg: 'Tax Name is required' }],
+      ACTUAL_AMOUNT:[{ fn: v => parseFloat(v) >= 0,          msg: 'Actual Amount cannot be negative' }],
+    },
+  },
+
+  // ── BUSINESS (form-level) RULES ───────────────────────────────
+  // Each returns {ok, msg, gotoFn}
+  bizRules: [
+    { key:'biz-items',
+      fn: (h,g) => g[0].some(r => String(r.ITEM_CODE||'').trim()),
+      msg: 'At least one Item line with an Item Code is required in the Items tab',
+      tab: 0 },
+    { key:'biz-itemqty',
+      fn: (h,g) => g[0].every(r => !String(r.ITEM_CODE||'').trim() || parseFloat(r.BILL_QTY)>0),
+      msg: 'All item lines must have Bill Qty > 0',
+      tab: 0 },
+    { key:'biz-netamt',
+      fn: (h,g) => {
+        const net = g[0].reduce((s,r)=>s+(parseFloat(r.NET_AMOUNT)||0),0);
+        return net > 0;
+      },
+      msg: 'Total Net Amount must be greater than zero — check quantities and rates',
+      tab: 0 },
+    { key:'biz-gst-tax',
+      fn: (h,g) => h['f-GST_MODE']==='Exempt' || g[4].some(r=>String(r.TAX_NAME||'').trim()),
+      msg: 'Tax lines required in Taxes tab when GST Mode is not Exempt',
+      tab: 4 },
+    { key:'biz-fuel-compt',
+      fn: (h,g) => h['f-ITEM_TYPE']!=='Fuel' || g[5].some(r=>String(r.COMPARTMENT_NO||'').trim()),
+      msg: 'Compartment details are mandatory for Fuel item type',
+      tab: 5 },
+    { key:'biz-gst-match',
+      fn: (h,g) => {
+        const cgst = parseFloat(h['f-TOTAL_CGST'])||0;
+        const sgst = parseFloat(h['f-TOTAL_SGST'])||0;
+        const igst = parseFloat(h['f-TOTAL_IGST'])||0;
+        const mode = h['f-GST_MODE'];
+        if(mode==='CGST+SGST' && igst > 0) return false;
+        if(mode==='IGST' && (cgst>0||sgst>0)) return false;
+        return true;
+      },
+      msg: 'GST amounts do not match the selected GST Mode — check CGST/SGST/IGST values' },
+    { key:'biz-doc-date',
+      fn: (h,g) => {
+        const dd = VE.toDate(h['f-DOCDATE']);
+        if(!dd) return true;
+        return dd <= new Date();
+      },
+      msg: 'Document Date cannot be in the future' },
+  ],
+
+  // ── VALIDATE SINGLE HEADER FIELD ─────────────────────────────
+  validateField(id) {
+    const el = document.getElementById(id);
+    if(!el) return true;
+    const rules = this.hdrRules[id];
+    if(!rules || !rules.length){ this.clearFieldUI(id); return true; }
+    const h = this.hdr();
+    const v = (el.value || '').trim();
+    const msgs = rules.map(r => r.fn(v, h) ? null : r.msg).filter(Boolean);
+    this.setFieldUI(id, msgs);
+    // update panel with just this field's status
+    if(msgs.length) this.errs[id] = { label: this.fieldLabel(id), msgs, goto:()=>el.focus() };
+    else delete this.errs[id];
+    this.renderPanel();
+    return msgs.length === 0;
+  },
+
+  // ── VALIDATE ENTIRE FORM ─────────────────────────────────────
+  validateAll() {
+    this.errs = {};
+    const h = this.hdr();
+    let ok = true;
+
+    // 1. Header field rules
+    Object.keys(this.hdrRules).forEach(id => {
+      const el = document.getElementById(id); if(!el) return;
+      const v = (el.value||'').trim();
+      const msgs = this.hdrRules[id].map(r=>r.fn(v,h)?null:r.msg).filter(Boolean);
+      this.setFieldUI(id, msgs);
+      if(msgs.length){ this.errs[id]={label:this.fieldLabel(id),msgs,goto:()=>{el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();}}; ok=false; }
+      else this.clearFieldUI(id);
+    });
+
+    // 2. Grid row rules
+    Object.keys(this.gridRules).forEach(ti => {
+      const tabRules = this.gridRules[ti];
+      const tbody = document.querySelector(`#grid-${ti} tbody`);
+      gridData[ti].forEach((row,ri) => {
+        const hasData = Object.values(row).some(v=>v!==''&&v!==false&&v!==0);
+        if(!hasData) return;
+        const tr = tbody?.rows[ri];
+        let rowErr = false;
+        Object.keys(tabRules).forEach(col => {
+          const msgs = tabRules[col].map(r=>r.fn(row[col],row)?null:r.msg).filter(Boolean);
+          if(msgs.length){
+            const k=`grid-${ti}-r${ri}-${col}`;
+            const tabName=['Items','Royalty','Tyres','Work Orders','Taxes','Compartments','Documents','Acct Summary','Batteries','Exch Batteries'][ti];
+            this.errs[k]={label:`${tabName} › Row ${ri+1} › ${col}`,msgs,goto:()=>switchTab(parseInt(ti))};
+            ok=false; rowErr=true;
+          }
+        });
+        if(tr){ tr.classList.toggle('row-error', rowErr); }
+      });
+    });
+
+    // 3. Business rules
+    this.bizRules.forEach(rule => {
+      if(!rule.fn(h, gridData)){
+        this.errs[rule.key]={label:'Business Rule',msgs:[rule.msg],goto:rule.tab!=null?()=>switchTab(rule.tab):null};
+        ok=false;
+      }
+    });
+
+    this.renderPanel();
+    return ok;
+  },
+
+  // ── RENDER VALIDATION PANEL ───────────────────────────────────
+  renderPanel() {
+    const panel = document.getElementById('val-panel');
+    const badge = document.getElementById('val-badge');
+    const list  = document.getElementById('val-list');
+    const count = Object.keys(this.errs).length;
+
+    if(count === 0){
+      panel.style.display='none';
+      badge.style.display='none';
+      list.innerHTML='';
+      return;
+    }
+
+    badge.style.display='inline-flex';
+    badge.textContent=`⚠ ${count} Error${count>1?'s':''}`;
+    panel.style.display='block';
+    document.getElementById('val-panel-title').textContent=`${count} Validation Error${count>1?'s':''} — Click to fix`;
+
+    // Group errors
+    const hdrErrs=[], gridErrs=[], bizErrs=[];
+    Object.entries(this.errs).forEach(([k,e])=>{
+      if(k.startsWith('grid-')) gridErrs.push([k,e]);
+      else if(k.startsWith('biz-')) bizErrs.push([k,e]);
+      else hdrErrs.push([k,e]);
+    });
+
+    let html='';
+    const renderGroup=(title,arr)=>{
+      if(!arr.length) return;
+      html+=`<div class="val-group"><div class="val-group-title">${title}</div>`;
+      arr.forEach(([k,e])=>{
+        const go=e.goto?`<span class="vi-goto" onclick="VE.goto('${k}')">Go to ›</span>`:'';
+        html+=`<div class="val-item"><span class="vi-icon">⚠</span><span><strong>${esc(e.label)}:</strong> ${esc(e.msgs[0])}</span>${go}</div>`;
+      });
+      html+='</div>';
+    };
+    renderGroup('Header Fields', hdrErrs);
+    renderGroup('Grid / Detail Lines', gridErrs);
+    renderGroup('Business Rules', bizErrs);
+    list.innerHTML=html;
+  },
+
+  goto(k){ const e=this.errs[k]; if(e&&e.goto) e.goto(); },
+
+  // ── FIELD UI HELPERS ─────────────────────────────────────────
+  setFieldUI(id, msgs){
+    const el = document.getElementById(id); if(!el) return;
+    const wrap = el.closest('.field'); if(!wrap) return;
+    el.classList.toggle('field-error', msgs.length>0);
+    let em = wrap.querySelector('.err-msg');
+    if(msgs.length){
+      if(!em){em=document.createElement('span');em.className='err-msg';wrap.appendChild(em);}
+      em.textContent='⚠ '+msgs[0];
+    } else { if(em) em.remove(); }
+  },
+  clearFieldUI(id){
+    const el=document.getElementById(id); if(!el) return;
+    el.classList.remove('field-error');
+    el.closest('.field')?.querySelector('.err-msg')?.remove();
+  },
+  clearAll(){
+    Object.keys(this.errs).forEach(k=>{ if(!k.startsWith('biz-')&&!k.startsWith('grid-')) this.clearFieldUI(k); });
+    document.querySelectorAll('.row-error').forEach(tr=>tr.classList.remove('row-error'));
+    this.errs={};
+    this.renderPanel();
+  },
+
+  fieldLabel(id){
+    const MAP={
+      'f-DOCNO':'Document No','f-DOCDATE':'Document Date','f-FIN_YEAR':'Financial Year',
+      'f-SUPPLIER_ID':'Supplier ID','f-SUPPLIER_GSTNO':'Supplier GSTIN',
+      'f-ORGPO_NO':'Original PO No','f-ORGPO_DATE':'Original PO Date',
+      'f-AMDPO_NO':'Amended PO No','f-AMDPO_DATE':'Amended PO Date',
+      'f-INVOICE_NO':'Invoice No','f-INVOICE_DATE':'Invoice Date',
+      'f-LR_NO':'LR Number','f-LR_DATE':'LR Date','f-VEHNO':'Vehicle No',
+      'f-HIREDVEHICAL_NO':'Hired Vehicle No','f-GST_MODE':'GST Mode',
+    };
+    return MAP[id]||id.replace('f-','');
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// STATUS BAR ENGINE
+// ═══════════════════════════════════════════════════════════════════
+const SB = {
+  MODEL          : 'claude-sonnet-4-5',
+  TOKEN_LIMIT    : 1_000_000,          // daily token budget
+  TOKEN_RATE     : 4,                  // ~4 chars per token estimate
+  sessionTokens  : 0,
+  balanceTokens  : 0,
+  sessionStart   : Date.now(),
+
+  init() {
+    // Restore session tokens from storage
+    const saved = JSON.parse(localStorage.getItem('SB_SESSION') || '{}');
+    const today = new Date().toISOString().slice(0,10);
+    if(saved.date === today){
+      this.sessionTokens = saved.used || 0;
+      this.balanceTokens = saved.balance || this.TOKEN_LIMIT;
+    } else {
+      // New day — reset
+      this.sessionTokens = 0;
+      this.balanceTokens = this.TOKEN_LIMIT;
+    }
+    this.saveSession();
+    this.tick();
+    setInterval(()=>this.tick(), 1000);
+    // Check API health every 30 s
+    this.checkApi();
+    setInterval(()=>this.checkApi(), 30_000);
+  },
+
+  // Called by markDirty() whenever content changes
+  addTokens(chars) {
+    const est = Math.ceil((chars || 50) / this.TOKEN_RATE);
+    this.sessionTokens += est;
+    this.balanceTokens  = Math.max(0, this.balanceTokens - est);
+    this.saveSession();
+    this.updateTokenUI();
+  },
+
+  saveSession() {
+    localStorage.setItem('SB_SESSION', JSON.stringify({
+      date    : new Date().toISOString().slice(0,10),
+      used    : this.sessionTokens,
+      balance : this.balanceTokens
+    }));
+  },
+
+  tick() {
+    this.updateClock();
+    this.updateCountdown();
+  },
+
+  updateClock() {
+    const now = new Date();
+    const hh = String(now.getUTCHours()).padStart(2,'0');
+    const mm = String(now.getUTCMinutes()).padStart(2,'0');
+    const ss = String(now.getUTCSeconds()).padStart(2,'0');
+    const el = document.getElementById('sb-utc-time');
+    if(el) el.textContent = `UTC ${hh}:${mm}:${ss}`;
+  },
+
+  updateCountdown() {
+    const now    = new Date();
+    const reset  = new Date(Date.UTC(
+      now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()+1
+    ));
+    const diff   = reset - now;
+    const h      = Math.floor(diff / 3_600_000);
+    const m      = Math.floor((diff % 3_600_000) / 60_000);
+    const s      = Math.floor((diff % 60_000) / 1_000);
+    const str    = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    const el     = document.getElementById('sb-reset-val');
+    if(!el) return;
+    el.textContent = str;
+    // Warn when < 1 hour remaining
+    el.classList.toggle('soon', h < 1);
+  },
+
+  updateTokenUI() {
+    const usedEl  = document.getElementById('sb-tokens-used');
+    const balEl   = document.getElementById('sb-balance');
+    const barEl   = document.getElementById('sb-token-bar');
+    if(!usedEl) return;
+
+    usedEl.textContent = this.sessionTokens.toLocaleString();
+    balEl.textContent  = this.balanceTokens.toLocaleString();
+
+    const pct = (this.balanceTokens / this.TOKEN_LIMIT) * 100;
+    barEl.style.width = pct + '%';
+    barEl.classList.remove('warn','crit');
+    if(pct < 10)      barEl.classList.add('crit');
+    else if(pct < 25) barEl.classList.add('warn');
+  },
+
+  async checkApi() {
+    const icon = document.getElementById('sb-api-icon');
+    const val  = document.getElementById('sb-api-val');
+    if(!icon) return;
+    try {
+      const t0  = Date.now();
+      const res = await fetch(`${API_BASE}/health`,
+                              { signal: AbortSignal.timeout(3000) });
+      const ms  = Date.now() - t0;
+      if(res.ok){
+        icon.textContent = '🟢';
+        val.textContent  = `Online  ${ms}ms`;
+        val.style.color  = '#27ae60';
+      } else {
+        throw new Error('non-200');
+      }
+    } catch {
+      icon.textContent = '🔴';
+      val.textContent  = 'Offline';
+      val.style.color  = '#bb0000';
+    }
+  }
+};
+
+// Expose to global so markDirty can call it
+function checkApiHealth(){ SB.checkApi(); }
+
+// ── VALIDATION PANEL TOGGLE ────────────────────────────────────────
+let valPanelOpen=true;
+function toggleValPanel(){
+  valPanelOpen=!valPanelOpen;
+  document.getElementById('val-list').style.display=valPanelOpen?'':'none';
+  document.getElementById('val-panel-chevron').textContent=valPanelOpen?'▲':'▼';
+}
+
+// ── GLOBAL BLUR → REAL-TIME VALIDATION ────────────────────────────
+// Fires whenever any header field loses focus
+document.addEventListener('blur', e => {
+  const id=e.target.id;
+  if(!id.startsWith('f-')) return;
+  VE.validateField(id);
+  // Re-validate fields that depend on the changed field
+  (VE.related[id]||[]).forEach(rel => VE.validateField(rel));
+}, true);
+
+// Re-validate related fields on every change (select dropdowns, toggles)
+document.addEventListener('change', e => {
+  const id=e.target.id;
+  if(!id.startsWith('f-')) return;
+  VE.validateField(id);
+  (VE.related[id]||[]).forEach(rel => VE.validateField(rel));
+}, true);
+
+// ═══════════════════════════════════════════════════════════════════
+// START
+// ═══════════════════════════════════════════════════════════════════
+initGrids();
+
+// ── Read logged-in user from URL param (set by GrnEntry.aspx) ────────────────
+(function applyUserFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const displayName = params.get('user') || 'User';
+  const uid         = params.get('uid')  || '';
+  // Initials for avatar (up to 2 chars)
+  const initials = displayName.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase() || 'AU';
+  const av = document.getElementById('sb-avatar');
+  if (av) { av.textContent = initials; av.title = displayName + (uid ? ' (' + uid + ')' : ''); }
+})();
+</script>
+</body>
+</html>

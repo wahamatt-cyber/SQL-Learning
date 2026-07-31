@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GRN Approval | MPIIPL ERP</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1a2744;
+    --navy-dark: #111b33;
+    --navy-light: #243460;
+    --blue: #0070f2;
+    --blue-light: #e8f2ff;
+    --green: #107e3e;
+    --green-light: #f0faf0;
+    --red: #b00020;
+    --red-light: #fff0f0;
+    --orange: #e76500;
+    --amber-pill: #f5a623;
+    --grey-bg: #f5f6f8;
+    --border: #d9dde2;
+    --text: #1d2d3e;
+    --text-muted: #6a7587;
+    --card-bg: #ffffff;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.12);
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--grey-bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Shell Bar ── */
+  .shell-bar {
+    background: var(--navy);
+    height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    z-index: 100;
+  }
+  .shell-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+    text-decoration: none;
+  }
+  .shell-logo-icon {
+    width: 28px; height: 28px;
+    background: var(--blue);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 900; color: #fff;
+    flex-shrink: 0;
+  }
+  .shell-divider {
+    width: 1px; height: 24px;
+    background: rgba(255,255,255,0.2);
+  }
+  .shell-title {
+    color: rgba(255,255,255,0.85);
+    font-size: 14px;
+    font-weight: 400;
+  }
+  .shell-spacer { flex: 1; }
+  .shell-user {
+    display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,0.9);
+    font-size: 13px;
+  }
+  .shell-avatar {
+    width: 32px; height: 32px;
+    background: var(--blue);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; color: #fff;
+    border: 2px solid rgba(255,255,255,0.3);
+    flex-shrink: 0;
+  }
+  .btn-home {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.9);
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: var(--font);
+    transition: background 0.15s;
+    display: flex; align-items: center; gap: 5px;
+    text-decoration: none;
+  }
+  .btn-home:hover { background: rgba(255,255,255,0.2); }
+  .btn-logout {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.9);
+    padding: 5px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    font-family: var(--font);
+    transition: background 0.15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .btn-logout:hover { background: rgba(255,255,255,0.2); }
+
+  /* ── Access Denied ── */
+  .access-denied-overlay {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    background: var(--grey-bg);
+  }
+  .access-denied-card {
+    background: #fff;
+    border: 1px solid #fcc; border-left: 4px solid var(--red);
+    border-radius: 8px; padding: 40px 48px;
+    text-align: center; max-width: 420px;
+    box-shadow: var(--shadow-md);
+  }
+  .access-denied-icon { font-size: 48px; margin-bottom: 16px; }
+  .access-denied-card h2 { color: var(--red); font-size: 22px; margin-bottom: 8px; }
+  .access-denied-card p { color: var(--text-muted); font-size: 14px; }
+
+  /* ── Main Layout ── */
+  .app-body {
+    flex: 1; display: flex; overflow: hidden;
+  }
+
+  /* ── Left Panel ── */
+  .left-panel {
+    width: 380px;
+    min-width: 380px;
+    background: #fff;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: width 0.3s ease, min-width 0.3s ease, border 0.3s ease;
+    flex-shrink: 0;
+  }
+  .left-panel.collapsed {
+    width: 0 !important;
+    min-width: 0 !important;
+    border-right: none;
+  }
+
+  /* ── Panel Toggle Button ── */
+  .app-body { position: relative; }
+  .panel-toggle {
+    position: absolute;
+    top: 50%;
+    left: 364px;            /* 380 - 16 = sits at the panel edge */
+    transform: translateY(-50%);
+    z-index: 200;
+    width: 28px;
+    height: 48px;
+    background: var(--blue);
+    border: none;
+    border-radius: 0 6px 6px 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.15);
+    transition: left 0.3s ease, background 0.15s;
+    padding: 0;
+  }
+  .panel-toggle:hover { background: #005bbf; }
+  .panel-toggle svg {
+    width: 16px; height: 16px; fill: #fff;
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+  }
+  .panel-toggle.collapsed {
+    left: 0;
+  }
+  .panel-toggle.collapsed svg {
+    transform: rotate(180deg);
+  }
+  .left-panel-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .left-panel-header h2 {
+    font-size: 14px; font-weight: 600; color: var(--text); flex: 1;
+  }
+  .count-badge {
+    background: var(--amber-pill);
+    color: #fff;
+    font-size: 11px; font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 20px;
+    min-width: 22px; text-align: center;
+  }
+  .list-search {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .list-search input {
+    width: 100%;
+    padding: 7px 12px 7px 32px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 13px;
+    font-family: var(--font);
+    background: var(--grey-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236a7587' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 10px center;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .list-search input:focus { border-color: var(--blue); background-color: #fff; }
+
+  .grn-list {
+    flex: 1; overflow-y: auto; padding: 8px;
+  }
+  .grn-list::-webkit-scrollbar { width: 5px; }
+  .grn-list::-webkit-scrollbar-track { background: transparent; }
+  .grn-list::-webkit-scrollbar-thumb { background: #ccd; border-radius: 4px; }
+
+  .grn-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    background: #fff;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+    position: relative;
+  }
+  .grn-card:hover { border-color: #b0c8f0; background: #f8faff; box-shadow: var(--shadow); }
+  .grn-card.selected {
+    border-left-color: var(--blue);
+    border-color: #b0c8f0;
+    background: var(--blue-light);
+    box-shadow: var(--shadow);
+  }
+  .grn-card-row1 {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;
+  }
+  .grn-docno {
+    font-weight: 700; font-size: 13px; color: var(--blue);
+    font-family: 'Courier New', monospace;
+  }
+  .grn-amount {
+    font-weight: 700; font-size: 13px; color: var(--green);
+  }
+  .grn-supplier {
+    font-size: 12px; color: var(--text); margin-bottom: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .grn-card-meta {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--text-muted);
+  }
+  .grn-submitter { display: flex; align-items: center; gap: 4px; }
+
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 60px 20px; color: var(--green); text-align: center;
+    gap: 10px;
+  }
+  .empty-state-icon { font-size: 40px; }
+  .empty-state p { font-size: 14px; font-weight: 500; }
+
+  /* ── Right Panel ── */
+  .right-panel {
+    flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--grey-bg);
+  }
+
+  .placeholder-center {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 16px; color: var(--text-muted);
+  }
+  .placeholder-icon { font-size: 64px; opacity: 0.4; }
+  .placeholder-center p { font-size: 16px; font-weight: 500; }
+  .placeholder-center small { font-size: 13px; }
+
+  .detail-scroll {
+    flex: 1; overflow-y: auto; padding: 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .detail-scroll::-webkit-scrollbar { width: 6px; }
+  .detail-scroll::-webkit-scrollbar-track { background: transparent; }
+  .detail-scroll::-webkit-scrollbar-thumb { background: #ccd; border-radius: 4px; }
+
+  /* ── Cards ── */
+  .detail-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .card-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #f8f9fb;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-header-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; flex-shrink: 0;
+  }
+  .card-header h3 {
+    font-size: 13px; font-weight: 600; color: var(--text); flex: 1;
+  }
+  .card-body { padding: 16px; }
+
+  /* ── GRN Header Card ── */
+  .grn-header-title-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .grn-detail-docno {
+    font-size: 20px; font-weight: 700; color: var(--navy);
+    font-family: 'Courier New', monospace;
+  }
+  .status-badge {
+    padding: 3px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .status-pending { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+  .status-approved { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+  .status-rejected { background: #ffebee; color: #b71c1c; border: 1px solid #ef9a9a; }
+  .submitted-badge {
+    background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9;
+    padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+
+  .info-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px;
+  }
+  .info-field { display: flex; flex-direction: column; gap: 3px; }
+  .info-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.5px; color: var(--text-muted);
+  }
+  .info-value {
+    font-size: 13px; color: var(--text); font-weight: 500;
+    padding: 6px 10px; background: var(--grey-bg);
+    border: 1px solid var(--border); border-radius: 4px;
+    min-height: 32px; display: flex; align-items: center;
+  }
+  .info-value.empty { color: var(--text-muted); font-style: italic; font-weight: 400; }
+
+  /* ── Tabs ── */
+  .tab-strip {
+    display: flex; gap: 0; border-bottom: 2px solid var(--border);
+    padding: 0 16px; background: #f8f9fb;
+  }
+  .tab-btn {
+    padding: 10px 16px; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); background: none; border: none;
+    cursor: pointer; position: relative; top: 2px;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s; white-space: nowrap;
+    font-family: var(--font);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--blue); }
+  .tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600; }
+  .tab-count {
+    background: var(--blue); color: #fff;
+    font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 700;
+  }
+  .tab-btn.active .tab-count { background: var(--blue); }
+  .tab-panel { padding: 0; }
+
+  /* ── Data Grid ── */
+  .data-grid-wrap { overflow-x: auto; }
+  .data-grid {
+    width: 100%; border-collapse: collapse; font-size: 12px;
+    min-width: 600px;
+  }
+  .data-grid thead tr {
+    background: #f0f2f5; border-bottom: 2px solid var(--border);
+  }
+  .data-grid th {
+    padding: 9px 12px; text-align: left; font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .data-grid td {
+    padding: 9px 12px; border-bottom: 1px solid #f0f2f5;
+    color: var(--text); vertical-align: middle;
+  }
+  .data-grid tbody tr:hover { background: #f8faff; }
+  .data-grid tbody tr:last-child td { border-bottom: none; }
+  .col-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .col-center { text-align: center; }
+
+  /* ── Totals Bar ── */
+  .totals-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 16px;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 8px; box-shadow: var(--shadow);
+  }
+  .total-box {
+    flex: 1; min-width: 110px;
+    padding: 10px 12px; border-radius: 6px;
+    display: flex; flex-direction: column; gap: 4px; align-items: center;
+    text-align: center;
+  }
+  .total-box-label {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.4px; opacity: 0.75;
+  }
+  .total-box-value {
+    font-size: 15px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .tb-qty { background: #e3f2fd; color: #0d47a1; }
+  .tb-amount { background: #e8f5e9; color: #1b5e20; }
+  .tb-cgst { background: #fff3e0; color: #e65100; }
+  .tb-sgst { background: #fce4ec; color: #880e4f; }
+  .tb-igst { background: #f3e5f5; color: #4a148c; }
+  .tb-landed { background: var(--navy); color: #fff; }
+
+  /* ── Approval Actions ── */
+  .approval-actions {
+    background: #fff;
+    border-top: 2px solid var(--border);
+    padding: 14px 16px;
+    flex-shrink: 0;
+    display: flex; gap: 12px; align-items: flex-end;
+  }
+  .remarks-wrap { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .remarks-wrap label {
+    font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px;
+  }
+  .remarks-textarea {
+    width: 100%; padding: 9px 12px;
+    border: 1px solid var(--border); border-radius: 6px;
+    font-size: 13px; font-family: var(--font); color: var(--text);
+    resize: none; height: 68px;
+    outline: none; transition: border-color 0.15s;
+    background: var(--grey-bg);
+  }
+  .remarks-textarea:focus { border-color: var(--blue); background: #fff; }
+
+  .action-btns { display: flex; flex-direction: column; gap: 8px; }
+  .btn-approve, .btn-reject {
+    padding: 12px 22px; border-radius: 6px; border: none;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: var(--font); transition: all 0.15s;
+    white-space: nowrap; min-width: 140px; letter-spacing: 0.3px;
+  }
+  .btn-approve {
+    background: var(--green); color: #fff;
+    box-shadow: 0 2px 6px rgba(16,126,62,0.3);
+  }
+  .btn-approve:hover { background: #0a6030; box-shadow: 0 3px 10px rgba(16,126,62,0.4); }
+  .btn-approve:disabled { background: #9ec9af; cursor: not-allowed; box-shadow: none; }
+  .btn-reject {
+    background: var(--red); color: #fff;
+    box-shadow: 0 2px 6px rgba(176,0,32,0.3);
+  }
+  .btn-reject:hover { background: #8a0018; box-shadow: 0 3px 10px rgba(176,0,32,0.4); }
+  .btn-reject:disabled { background: #d9a0a9; cursor: not-allowed; box-shadow: none; }
+
+  /* ── Approval Log ── */
+  .approval-log-section {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .log-entry {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid #f0f2f5;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; flex-shrink: 0; margin-top: 2px;
+  }
+  .log-dot-approved { background: #e8f5e9; }
+  .log-dot-rejected { background: #ffebee; }
+  .log-dot-submitted { background: #e3f2fd; }
+  .log-info { flex: 1; }
+  .log-action { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+  .log-action .by { font-weight: 400; color: var(--text-muted); }
+  .log-date { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .log-reason {
+    font-size: 12px; color: var(--red); background: var(--red-light);
+    padding: 4px 10px; border-radius: 4px; border-left: 3px solid var(--red);
+    margin-top: 4px;
+  }
+  .log-empty { padding: 20px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+  /* ── Confirm Dialog ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: #fff; border-radius: 10px; padding: 28px 32px;
+    max-width: 400px; width: 90%; box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    transform: scale(0.95); transition: transform 0.2s;
+  }
+  .modal-overlay.show .modal-box { transform: scale(1); }
+  .modal-icon { font-size: 36px; margin-bottom: 12px; text-align: center; }
+  .modal-title { font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 8px; text-align: center; }
+  .modal-msg { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; line-height: 1.5; }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; }
+  .modal-btn-cancel {
+    padding: 9px 20px; border: 1px solid var(--border);
+    background: #fff; color: var(--text); border-radius: 6px;
+    cursor: pointer; font-size: 13px; font-family: var(--font);
+    transition: background 0.15s;
+  }
+  .modal-btn-cancel:hover { background: var(--grey-bg); }
+  .modal-btn-confirm {
+    padding: 9px 20px; border: none; border-radius: 6px;
+    cursor: pointer; font-size: 13px; font-family: var(--font);
+    font-weight: 600; transition: all 0.15s; color: #fff;
+  }
+  .modal-btn-confirm.approve { background: var(--green); }
+  .modal-btn-confirm.approve:hover { background: #0a6030; }
+  .modal-btn-confirm.reject { background: var(--red); }
+  .modal-btn-confirm.reject:hover { background: #8a0018; }
+
+  /* ── Toast ── */
+  .toast-container {
+    position: fixed; top: 60px; right: 20px;
+    display: flex; flex-direction: column; gap: 8px; z-index: 2000;
+  }
+  .toast {
+    padding: 12px 20px 12px 16px;
+    border-radius: 6px; box-shadow: var(--shadow-md);
+    font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 10px;
+    min-width: 260px; max-width: 380px;
+    animation: slideIn 0.25s ease; color: #fff;
+  }
+  .toast.success { background: #1e7e34; }
+  .toast.error { background: #b00020; }
+  .toast.info { background: #0070f2; }
+  .toast-icon { font-size: 16px; flex-shrink: 0; }
+  .toast-msg { flex: 1; }
+  .toast-close { background: none; border: none; color: rgba(255,255,255,0.8); cursor: pointer; font-size: 16px; padding: 0; }
+  @keyframes slideIn { from { opacity:0; transform: translateX(30px); } to { opacity:1; transform: translateX(0); } }
+  @keyframes fadeOut { from { opacity:1; } to { opacity:0; } }
+  .toast.fading { animation: fadeOut 0.3s ease forwards; }
+
+  /* ── Loading Spinner ── */
+  .loading-wrap {
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px; color: var(--text-muted);
+    flex-direction: column; gap: 12px;
+  }
+  .spinner {
+    width: 28px; height: 28px;
+    border: 3px solid var(--border); border-top-color: var(--blue);
+    border-radius: 50%; animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Skeleton ── */
+  .skeleton { background: linear-gradient(90deg, #f0f2f5 25%, #e4e7ec 50%, #f0f2f5 75%); background-size: 200% 100%; animation: shimmer 1.2s infinite; border-radius: 4px; }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+  .no-data { padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px; }
+
+  /* ── Utility ── */
+  .hidden { display: none !important; }
+  .text-right { text-align: right; }
+  .text-muted { color: var(--text-muted); }
+  .fw-bold { font-weight: 700; }
+  .mt-4 { margin-top: 4px; }
+
+  /* ── Right panel loading overlay ── */
+  .detail-loading {
+    flex: 1; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- Shell Bar -->
+<div class="shell-bar">
+  <div class="shell-logo">
+    <div class="shell-logo-icon">M</div>
+    <span>MPIIPL ERP</span>
+  </div>
+  <div class="shell-divider"></div>
+  <span class="shell-title">GRN Approval</span>
+  <div class="shell-spacer"></div>
+  <div class="shell-user">
+    <a class="btn-home" href="home.html" title="Back to Home">&#x1F3E0; Home</a>
+    <div class="shell-avatar" id="userInitials">--</div>
+    <span id="userName">Loading...</span>
+    <button class="btn-logout" onclick="logout()">
+      <span>&#x2192;</span> Logout
+    </button>
+  </div>
+</div>
+
+<!-- Access Denied (hidden by default) -->
+<div class="access-denied-overlay hidden" id="accessDenied">
+  <div class="access-denied-card">
+    <div class="access-denied-icon">&#x1F6AB;</div>
+    <h2>Access Denied</h2>
+    <p>You do not have permission to access the GRN Approval screen.<br>This area is restricted to <strong>Approver</strong> role users only.</p>
+  </div>
+</div>
+
+<!-- App Body -->
+<div class="app-body" id="appBody">
+
+  <!-- Left Panel -->
+  <div class="left-panel" id="leftPanel">
+    <div class="left-panel-header">
+      <h2>Pending Approvals</h2>
+      <span class="count-badge" id="pendingCount">0</span>
+    </div>
+    <div class="list-search">
+      <input type="text" id="searchInput" placeholder="Search by Doc No or Supplier..." oninput="filterList()">
+    </div>
+    <div class="grn-list" id="grnList">
+      <div class="loading-wrap"><div class="spinner"></div><span>Loading...</span></div>
+    </div>
+  </div>
+
+  <!-- Panel Toggle — sits at the seam between left and right panels -->
+  <button class="panel-toggle" id="panelToggle" onclick="togglePanel()" title="Collapse panel">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+    </svg>
+  </button>
+
+  <!-- Right Panel -->
+  <div class="right-panel" id="rightPanel">
+    <div class="placeholder-center" id="placeholder">
+      <div class="placeholder-icon">&#x1F4CB;</div>
+      <p>Select a GRN to review</p>
+      <small>Choose a pending GRN from the list on the left</small>
+    </div>
+
+    <!-- Detail view (hidden until item selected) -->
+    <div id="detailView" class="hidden" style="display:flex; flex-direction:column; flex:1; overflow:hidden;">
+      <div class="detail-scroll" id="detailScroll">
+        <!-- Header Card -->
+        <div class="detail-card" id="cardHeader">
+          <div class="card-header">
+            <div class="card-header-icon" style="background:#e3f2fd;">&#x1F4C4;</div>
+            <h3>GRN Information</h3>
+          </div>
+          <div class="card-body">
+            <div class="grn-header-title-row">
+              <span class="grn-detail-docno" id="detDocNo">—</span>
+              <span class="status-badge status-pending" id="detStatus">Pending</span>
+              <span class="submitted-badge" id="detSubmittedBy">Submitted by —</span>
+            </div>
+            <div class="info-grid" id="headerGrid"></div>
+          </div>
+        </div>
+
+        <!-- Supplier Card -->
+        <div class="detail-card" id="cardSupplier">
+          <div class="card-header">
+            <div class="card-header-icon" style="background:#f3e5f5;">&#x1F3EA;</div>
+            <h3>Supplier Details</h3>
+          </div>
+          <div class="card-body">
+            <div class="info-grid" id="supplierGrid"></div>
+          </div>
+        </div>
+
+        <!-- Items Card with Tabs -->
+        <div class="detail-card" id="cardItems">
+          <div class="tab-strip" id="tabStrip">
+            <button class="tab-btn active" onclick="switchTab('items',this)">
+              Items <span class="tab-count" id="tcItems">0</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('taxes',this)">
+              Taxes <span class="tab-count" id="tcTaxes">0</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('docs',this)">
+              Documents <span class="tab-count" id="tcDocs">0</span>
+            </button>
+          </div>
+          <div class="tab-panel">
+            <div class="data-grid-wrap" id="tabItems"><div class="no-data">No items</div></div>
+            <div class="data-grid-wrap hidden" id="tabTaxes"><div class="no-data">No tax lines</div></div>
+            <div class="data-grid-wrap hidden" id="tabDocs"><div class="no-data">No documents</div></div>
+          </div>
+        </div>
+
+        <!-- Totals Bar -->
+        <div class="totals-bar" id="totalsBar">
+          <div class="total-box tb-qty"><div class="total-box-label">Total Qty</div><div class="total-box-value" id="totQty">0</div></div>
+          <div class="total-box tb-amount"><div class="total-box-label">Total Amount</div><div class="total-box-value" id="totAmount">0.00</div></div>
+          <div class="total-box tb-cgst"><div class="total-box-label">CGST</div><div class="total-box-value" id="totCGST">0.00</div></div>
+          <div class="total-box tb-sgst"><div class="total-box-label">SGST</div><div class="total-box-value" id="totSGST">0.00</div></div>
+          <div class="total-box tb-igst"><div class="total-box-label">IGST</div><div class="total-box-value" id="totIGST">0.00</div></div>
+          <div class="total-box tb-landed"><div class="total-box-label">Total Landed</div><div class="total-box-value" id="totLanded">0.00</div></div>
+        </div>
+
+        <!-- Approval Log -->
+        <div class="approval-log-section">
+          <div class="card-header">
+            <div class="card-header-icon" style="background:#e8f5e9;">&#x1F4DC;</div>
+            <h3>Approval History</h3>
+          </div>
+          <div id="approvalLog"><div class="log-empty">No approval history available.</div></div>
+        </div>
+      </div><!-- end detail-scroll -->
+
+      <!-- Sticky Approval Actions -->
+      <div class="approval-actions" id="approvalActions">
+        <div class="remarks-wrap">
+          <label>Remarks</label>
+          <textarea class="remarks-textarea" id="remarksInput" placeholder="Enter approval remarks (optional for approval, required for rejection)..."></textarea>
+        </div>
+        <div class="action-btns">
+          <button class="btn-approve" id="btnApprove" onclick="initiateApprove()">&#x2713; Approve</button>
+          <button class="btn-reject" id="btnReject" onclick="initiateReject()">&#x2717; Reject</button>
+        </div>
+      </div>
+    </div><!-- end detailView -->
+  </div><!-- end right-panel -->
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modalIcon">&#x2753;</div>
+    <div class="modal-title" id="modalTitle">Confirm Action</div>
+    <div class="modal-msg" id="modalMsg">Are you sure?</div>
+    <div class="modal-btns">
+      <button class="modal-btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-btn-confirm" id="modalConfirmBtn" onclick="confirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const API_BASE = 'http://localhost:3000/api';
+const SESSION_KEY = 'grn_session';
+
+let session = null;
+let pendingList = [];
+let filteredList = [];
+let selectedDocNo = null;
+let currentGRN = null;
+let pendingAction = null; // {type:'approve'|'reject', docno, remarks}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+(function init() {
+  const raw = sessionStorage.getItem(SESSION_KEY);
+  if (!raw) {
+    window.location.href = 'login.html';
+    return;
+  }
+  try {
+    session = JSON.parse(raw);
+  } catch(e) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  if (session.user_type !== 'approver') {
+    document.getElementById('appBody').classList.add('hidden');
+    document.getElementById('accessDenied').classList.remove('hidden');
+    document.getElementById('userName').textContent = session.username || session.user_name || 'User';
+    setAvatar(session.username || session.user_name || 'U');
+    return;
+  }
+
+  const displayName = session.username || session.user_name || session.name || 'Approver';
+  document.getElementById('userName').textContent = displayName;
+  setAvatar(displayName);
+
+  loadPendingList();
+})();
+
+async function loadPendingList() {
+  document.getElementById('grnList').innerHTML = '<div class="loading-wrap"><div class="spinner"></div><span>Loading...</span></div>';
+  try {
+    const res = await apiFetch('/approval/pending');
+    pendingList = Array.isArray(res) ? res : (res.data || []);
+    filteredList = [...pendingList];
+    renderList();
+
+    // Auto-select GRN from URL param (e.g. approval.html?docno=GRN-2025-00001)
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramDocno = urlParams.get('docno');
+    if (paramDocno) {
+      // Check if it's in the pending list; if so select it, else load it anyway
+      const found = pendingList.find(g => (g.docno || g.doc_no) === paramDocno);
+      if (found) {
+        selectGRN(paramDocno);
+      } else if (pendingList.length > 0) {
+        selectGRN(pendingList[0].docno || pendingList[0].doc_no);
+      }
+    } else if (pendingList.length > 0) {
+      selectGRN(pendingList[0].docno || pendingList[0].doc_no);
+    }
+  } catch(e) {
+    document.getElementById('grnList').innerHTML = `<div class="no-data" style="color:var(--red)">Failed to load: ${escHtml(e.message)}</div>`;
+  }
+}
+
+function setAvatar(name) {
+  const initials = name.split(' ').map(w => w[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('userInitials').textContent = initials;
+}
+
+function logout() {
+  sessionStorage.removeItem(SESSION_KEY);
+  window.location.href = 'login.html';
+}
+
+// ── Panel Toggle ──────────────────────────────────────────────────────────────
+let panelCollapsed = false;
+function togglePanel() {
+  panelCollapsed = !panelCollapsed;
+  const panel  = document.getElementById('leftPanel');
+  const toggle = document.getElementById('panelToggle');
+  if (panelCollapsed) {
+    panel.classList.add('collapsed');
+    toggle.classList.add('collapsed');
+    toggle.title = 'Expand panel';
+  } else {
+    panel.classList.remove('collapsed');
+    toggle.classList.remove('collapsed');
+    toggle.title = 'Collapse panel';
+  }
+}
+
+// Keep toggle button aligned with panel edge on window resize
+window.addEventListener('resize', () => {
+  // CSS transition handles the animation; nothing extra needed
+});
+
+// ── Pending List ──────────────────────────────────────────────────────────────
+function renderList() {
+  const el = document.getElementById('grnList');
+  document.getElementById('pendingCount').textContent = filteredList.length;
+
+  if (filteredList.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon">&#x2713;</div><p>No GRNs pending approval</p></div>`;
+    return;
+  }
+
+  el.innerHTML = filteredList.map(g => {
+    const docno = g.docno || g.doc_no || '';
+    const supplier = g.supplier_name || g.supplierName || '—';
+    const amount = fmtNum(g.total_amount || g.totalAmount || g.amount || 0);
+    const submittedBy = g.submitted_by || g.submittedBy || g.created_by || '—';
+    const submittedOn = fmtDate(g.submitted_on || g.submittedOn || g.created_on || '');
+    const isSelected = docno === selectedDocNo;
+    return `<div class="grn-card${isSelected ? ' selected' : ''}" onclick="selectGRN('${escHtml(docno)}')" data-docno="${escHtml(docno)}" data-supplier="${escHtml(supplier.toLowerCase())}">
+      <div class="grn-card-row1">
+        <span class="grn-docno">${escHtml(docno)}</span>
+        <span class="grn-amount">&#x20B9;${amount}</span>
+      </div>
+      <div class="grn-supplier">${escHtml(supplier)}</div>
+      <div class="grn-card-meta">
+        <div class="grn-submitter">&#x1F464; ${escHtml(submittedBy)}</div>
+        <div>${submittedOn}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterList() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  if (!q) { filteredList = [...pendingList]; }
+  else {
+    filteredList = pendingList.filter(g => {
+      const docno = (g.docno || g.doc_no || '').toLowerCase();
+      const sup = (g.supplier_name || g.supplierName || '').toLowerCase();
+      return docno.includes(q) || sup.includes(q);
+    });
+  }
+  renderList();
+}
+
+// ── GRN Detail ────────────────────────────────────────────────────────────────
+async function selectGRN(docno) {
+  selectedDocNo = docno;
+
+  // highlight selection
+  document.querySelectorAll('.grn-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.docno === docno);
+  });
+
+  // show detail pane
+  document.getElementById('placeholder').classList.add('hidden');
+  const dv = document.getElementById('detailView');
+  dv.classList.remove('hidden');
+  dv.style.display = 'flex';
+
+  // clear / show loading
+  clearDetailView();
+  document.getElementById('detDocNo').textContent = docno;
+  document.getElementById('remarksInput').value = '';
+
+  try {
+    const res = await apiFetch(`/grn/${encodeURIComponent(docno)}`);
+    currentGRN = res.data || res;
+    renderDetail(currentGRN);
+  } catch(e) {
+    showToast('Failed to load GRN details: ' + e.message, 'error');
+  }
+}
+
+function clearDetailView() {
+  document.getElementById('detStatus').textContent = 'Pending';
+  document.getElementById('detStatus').className = 'status-badge status-pending';
+  document.getElementById('detSubmittedBy').textContent = 'Loading...';
+  document.getElementById('headerGrid').innerHTML = '<div class="skeleton" style="height:32px;width:100%;grid-column:span 4"></div>';
+  document.getElementById('supplierGrid').innerHTML = '<div class="skeleton" style="height:32px;width:100%;grid-column:span 4"></div>';
+  document.getElementById('tabItems').innerHTML = '<div class="loading-wrap"><div class="spinner"></div></div>';
+  document.getElementById('tabTaxes').innerHTML = '<div class="no-data">No tax lines</div>';
+  document.getElementById('tabDocs').innerHTML = '<div class="no-data">No documents</div>';
+  document.getElementById('approvalLog').innerHTML = '<div class="log-empty">Loading history...</div>';
+  resetTotals();
+}
+
+function renderDetail(grn) {
+  const h = grn.header || grn;
+  const items = grn.items || grn.line_items || [];
+  const taxes = grn.taxes || grn.tax_lines || [];
+  const docs = grn.documents || grn.attachments || [];
+
+  // Header
+  const docno = h.docno || h.doc_no || selectedDocNo;
+  document.getElementById('detDocNo').textContent = docno;
+
+  const status = (h.status || 'pending').toLowerCase();
+  const sb = document.getElementById('detStatus');
+  sb.textContent = capitalize(status);
+  sb.className = 'status-badge ' + (status === 'approved' ? 'status-approved' : status === 'rejected' ? 'status-rejected' : 'status-pending');
+
+  const submittedBy = h.submitted_by || h.submittedBy || h.created_by || '—';
+  document.getElementById('detSubmittedBy').textContent = `Submitted by ${submittedBy}`;
+
+  document.getElementById('headerGrid').innerHTML = makeInfoGrid([
+    ['Doc No', docno],
+    ['Doc Date', fmtDate(h.doc_date || h.docDate || '')],
+    ['Financial Year', h.fin_year || h.finYear || h.financial_year || '—'],
+    ['Transaction Type', h.trans_type || h.transType || h.transaction_type || '—'],
+    ['PO Type', h.po_type || h.poType || '—'],
+    ['Invoice No', h.invoice_no || h.invoiceNo || '—'],
+    ['Invoice Date', fmtDate(h.invoice_date || h.invoiceDate || '')],
+    ['LR No', h.lr_no || h.lrNo || '—'],
+    ['Vehicle No', h.vehicle_no || h.vehicleNo || '—'],
+    ['Submitted By', submittedBy],
+    ['Submitted On', fmtDate(h.submitted_on || h.submittedOn || h.created_on || '')],
+  ]);
+
+  // Supplier
+  const s = grn.supplier || h;
+  document.getElementById('supplierGrid').innerHTML = makeInfoGrid([
+    ['Supplier ID', s.supplier_id || s.supplierId || h.supplier_id || '—'],
+    ['Name', s.supplier_name || s.name || h.supplier_name || '—'],
+    ['Type', s.supplier_type || s.type || h.supplier_type || '—'],
+    ['GST No', s.gst_no || s.gstNo || h.gst_no || '—'],
+    ['City', s.city || h.city || '—'],
+    ['State', s.state || h.state || '—'],
+    ['Address', s.address || h.address || '—'],
+    ['Contact', s.contact || s.phone || h.contact || '—'],
+    ['Email', s.email || h.email || '—'],
+  ]);
+
+  // Items tab
+  document.getElementById('tcItems').textContent = items.length;
+  document.getElementById('tcTaxes').textContent = taxes.length;
+  document.getElementById('tcDocs').textContent = docs.length;
+
+  renderItemsTab(items);
+  renderTaxesTab(taxes);
+  renderDocsTab(docs);
+
+  // Totals
+  computeTotals(items, taxes, grn);
+
+  // Approval Log
+  renderApprovalLog(h);
+}
+
+function renderItemsTab(items) {
+  if (!items.length) { document.getElementById('tabItems').innerHTML = '<div class="no-data">No items found</div>'; return; }
+  const rows = items.map((it, i) => `<tr>
+    <td class="col-center">${i+1}</td>
+    <td>${escHtml(it.item_code || it.itemCode || '—')}</td>
+    <td>${escHtml(it.item_name || it.itemName || it.description || '—')}</td>
+    <td>${escHtml(it.uom || it.unit || '—')}</td>
+    <td class="col-num">${fmtNum(it.po_qty || it.poQty || it.qty || 0)}</td>
+    <td class="col-num">${fmtNum(it.received_qty || it.receivedQty || it.grn_qty || 0)}</td>
+    <td class="col-num">&#x20B9;${fmtNum(it.rate || it.unit_rate || 0)}</td>
+    <td class="col-num">&#x20B9;${fmtNum(it.amount || it.line_amount || ((it.received_qty||it.grn_qty||0)*(it.rate||0)) || 0)}</td>
+    <td>${escHtml(it.po_no || it.poNo || '—')}</td>
+    <td>${escHtml(it.hsn || it.hsn_code || '—')}</td>
+  </tr>`).join('');
+  document.getElementById('tabItems').innerHTML = `<table class="data-grid">
+    <thead><tr><th>#</th><th>Item Code</th><th>Description</th><th>UOM</th><th class="col-num">PO Qty</th><th class="col-num">Recv Qty</th><th class="col-num">Rate</th><th class="col-num">Amount</th><th>PO No</th><th>HSN</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function renderTaxesTab(taxes) {
+  if (!taxes.length) { document.getElementById('tabTaxes').innerHTML = '<div class="no-data">No tax lines</div>'; return; }
+  const rows = taxes.map((t, i) => `<tr>
+    <td class="col-center">${i+1}</td>
+    <td>${escHtml(t.item_code || t.itemCode || '—')}</td>
+    <td>${escHtml(t.tax_type || t.taxType || t.type || '—')}</td>
+    <td class="col-num">${fmtNum(t.taxable_amount || t.taxableAmount || 0)}</td>
+    <td class="col-num">${fmtNum(t.cgst_rate || t.cgstRate || 0)}%</td>
+    <td class="col-num">&#x20B9;${fmtNum(t.cgst_amount || t.cgstAmount || 0)}</td>
+    <td class="col-num">${fmtNum(t.sgst_rate || t.sgstRate || 0)}%</td>
+    <td class="col-num">&#x20B9;${fmtNum(t.sgst_amount || t.sgstAmount || 0)}</td>
+    <td class="col-num">${fmtNum(t.igst_rate || t.igstRate || 0)}%</td>
+    <td class="col-num">&#x20B9;${fmtNum(t.igst_amount || t.igstAmount || 0)}</td>
+  </tr>`).join('');
+  document.getElementById('tabTaxes').innerHTML = `<table class="data-grid">
+    <thead><tr><th>#</th><th>Item</th><th>Tax Type</th><th class="col-num">Taxable Amt</th><th class="col-num">CGST%</th><th class="col-num">CGST</th><th class="col-num">SGST%</th><th class="col-num">SGST</th><th class="col-num">IGST%</th><th class="col-num">IGST</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function renderDocsTab(docs) {
+  if (!docs.length) { document.getElementById('tabDocs').innerHTML = '<div class="no-data">No documents attached</div>'; return; }
+  const rows = docs.map((d, i) => `<tr>
+    <td class="col-center">${i+1}</td>
+    <td>${escHtml(d.doc_type || d.docType || d.type || '—')}</td>
+    <td>${escHtml(d.doc_name || d.docName || d.filename || d.name || '—')}</td>
+    <td>${escHtml(d.doc_no || d.docNo || d.ref_no || '—')}</td>
+    <td>${fmtDate(d.doc_date || d.docDate || '')}</td>
+    <td>${escHtml(d.remarks || d.description || '—')}</td>
+  </tr>`).join('');
+  document.getElementById('tabDocs').innerHTML = `<table class="data-grid">
+    <thead><tr><th>#</th><th>Type</th><th>Document Name</th><th>Ref No</th><th>Date</th><th>Remarks</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function computeTotals(items, taxes, grn) {
+  const h = grn.header || grn;
+  let qty = 0, amount = 0, cgst = 0, sgst = 0, igst = 0;
+
+  items.forEach(it => {
+    qty += parseFloat(it.received_qty || it.receivedQty || it.grn_qty || 0);
+    amount += parseFloat(it.amount || it.line_amount || ((it.received_qty||it.grn_qty||0)*(it.rate||0)) || 0);
+  });
+  taxes.forEach(t => {
+    cgst += parseFloat(t.cgst_amount || t.cgstAmount || 0);
+    sgst += parseFloat(t.sgst_amount || t.sgstAmount || 0);
+    igst += parseFloat(t.igst_amount || t.igstAmount || 0);
+  });
+
+  // fallback to header totals if items empty
+  if (!items.length) {
+    amount = parseFloat(h.total_amount || h.totalAmount || h.amount || 0);
+    cgst = parseFloat(h.cgst || h.cgst_amount || h.cgstAmount || 0);
+    sgst = parseFloat(h.sgst || h.sgst_amount || h.sgstAmount || 0);
+    igst = parseFloat(h.igst || h.igst_amount || h.igstAmount || 0);
+  }
+
+  const landed = amount + cgst + sgst + igst;
+
+  document.getElementById('totQty').textContent = fmtNum(qty);
+  document.getElementById('totAmount').textContent = '&#x20B9;' + fmtNum(amount);
+  document.getElementById('totCGST').textContent = '&#x20B9;' + fmtNum(cgst);
+  document.getElementById('totSGST').textContent = '&#x20B9;' + fmtNum(sgst);
+  document.getElementById('totIGST').textContent = '&#x20B9;' + fmtNum(igst);
+  document.getElementById('totLanded').textContent = '&#x20B9;' + fmtNum(landed);
+
+  // Use innerHTML for rupee symbol
+  ['totAmount','totCGST','totSGST','totIGST','totLanded'].forEach(id => {
+    const el = document.getElementById(id);
+    const val = el.textContent.replace('&#x20B9;','');
+    el.textContent = '';
+    el.innerHTML = '&#x20B9;' + el.getAttribute('data-val') || el.textContent;
+  });
+  // Set properly
+  document.getElementById('totQty').textContent = fmtNum(qty);
+  document.getElementById('totAmount').innerHTML = '&#x20B9;' + fmtNum(amount);
+  document.getElementById('totCGST').innerHTML = '&#x20B9;' + fmtNum(cgst);
+  document.getElementById('totSGST').innerHTML = '&#x20B9;' + fmtNum(sgst);
+  document.getElementById('totIGST').innerHTML = '&#x20B9;' + fmtNum(igst);
+  document.getElementById('totLanded').innerHTML = '&#x20B9;' + fmtNum(landed);
+}
+
+function resetTotals() {
+  document.getElementById('totQty').textContent = '0';
+  ['totAmount','totCGST','totSGST','totIGST','totLanded'].forEach(id => {
+    document.getElementById(id).innerHTML = '&#x20B9;0.00';
+  });
+}
+
+function renderApprovalLog(h) {
+  const entries = [];
+
+  if (h.submitted_by || h.submittedBy) {
+    entries.push({
+      type: 'submitted',
+      icon: '&#x1F4E4;',
+      label: 'Submitted',
+      by: h.submitted_by || h.submittedBy || '—',
+      date: h.submitted_on || h.submittedOn || h.created_on || '',
+      reason: null
+    });
+  }
+  if (h.approved_by || h.approvedBy) {
+    entries.push({
+      type: 'approved',
+      icon: '&#x2705;',
+      label: 'Approved',
+      by: h.approved_by || h.approvedBy || '—',
+      date: h.approved_on || h.approvedOn || '',
+      reason: null
+    });
+  }
+  if (h.rejected_by || h.rejectedBy) {
+    entries.push({
+      type: 'rejected',
+      icon: '&#x274C;',
+      label: 'Rejected',
+      by: h.rejected_by || h.rejectedBy || '—',
+      date: h.rejected_on || h.rejectedOn || '',
+      reason: h.reject_reason || h.rejectReason || h.rejection_reason || null
+    });
+  }
+
+  if (!entries.length) {
+    document.getElementById('approvalLog').innerHTML = '<div class="log-empty">No approval history available.</div>';
+    return;
+  }
+
+  document.getElementById('approvalLog').innerHTML = entries.map(e => `
+    <div class="log-entry">
+      <div class="log-dot log-dot-${e.type}">${e.icon}</div>
+      <div class="log-info">
+        <div class="log-action">${e.label} <span class="by">by ${escHtml(e.by)}</span></div>
+        <div class="log-date">${e.date ? fmtDateTime(e.date) : '—'}</div>
+        ${e.reason ? `<div class="log-reason">&#x1F4AC; ${escHtml(e.reason)}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Tabs ──────────────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('#tabStrip .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  ['tabItems','tabTaxes','tabDocs'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  const map = {items:'tabItems', taxes:'tabTaxes', docs:'tabDocs'};
+  document.getElementById(map[name]).classList.remove('hidden');
+}
+
+// ── Approval Actions ──────────────────────────────────────────────────────────
+function initiateApprove() {
+  if (!selectedDocNo) return;
+  const remarks = document.getElementById('remarksInput').value.trim();
+  pendingAction = {type:'approve', docno: selectedDocNo, remarks};
+  showModal(
+    '&#x2705;',
+    'Confirm Approval',
+    `You are about to <strong>approve</strong> GRN <code>${escHtml(selectedDocNo)}</code>.<br>This action cannot be undone.`,
+    'approve'
+  );
+}
+
+function initiateReject() {
+  if (!selectedDocNo) return;
+  const remarks = document.getElementById('remarksInput').value.trim();
+  if (!remarks || remarks.length < 5) {
+    showToast('Rejection requires remarks (minimum 5 characters).', 'error');
+    document.getElementById('remarksInput').focus();
+    document.getElementById('remarksInput').style.borderColor = 'var(--red)';
+    setTimeout(() => document.getElementById('remarksInput').style.borderColor = '', 2000);
+    return;
+  }
+  pendingAction = {type:'reject', docno: selectedDocNo, remarks};
+  showModal(
+    '&#x274C;',
+    'Confirm Rejection',
+    `You are about to <strong>reject</strong> GRN <code>${escHtml(selectedDocNo)}</code>.<br>Reason: <em>${escHtml(remarks)}</em>`,
+    'reject'
+  );
+}
+
+async function confirmAction() {
+  if (!pendingAction) return;
+
+  const {type, docno, remarks} = pendingAction;
+  pendingAction = null;
+  closeModal();
+
+  const btnApprove = document.getElementById('btnApprove');
+  const btnReject = document.getElementById('btnReject');
+  btnApprove.disabled = true;
+  btnReject.disabled = true;
+  btnApprove.textContent = type === 'approve' ? '⏳ Approving...' : '✓ Approve';
+  btnReject.textContent = type === 'reject' ? '⏳ Rejecting...' : '✗ Reject';
+
+  try {
+    const endpoint = type === 'approve' ? '/approval/approve' : '/approval/reject';
+    await apiFetch(endpoint, {
+      method: 'POST',
+      body: JSON.stringify({docno, remarks})
+    });
+
+    showToast(type === 'approve'
+      ? `GRN ${docno} approved successfully.`
+      : `GRN ${docno} rejected.`,
+      'success'
+    );
+
+    // Remove from list
+    pendingList = pendingList.filter(g => (g.docno || g.doc_no) !== docno);
+    filteredList = filteredList.filter(g => (g.docno || g.doc_no) !== docno);
+
+    // Show next
+    const next = filteredList[0];
+    renderList();
+    document.getElementById('pendingCount').textContent = filteredList.length;
+
+    if (next) {
+      selectGRN(next.docno || next.doc_no);
+    } else {
+      selectedDocNo = null;
+      currentGRN = null;
+      const dv = document.getElementById('detailView');
+      dv.classList.add('hidden');
+      dv.style.display = 'none';
+      document.getElementById('placeholder').classList.remove('hidden');
+    }
+  } catch(e) {
+    showToast(`Failed to ${type}: ${e.message}`, 'error');
+  } finally {
+    btnApprove.disabled = false;
+    btnReject.disabled = false;
+    btnApprove.textContent = '✓ Approve';
+    btnReject.textContent = '✗ Reject';
+  }
+}
+
+// ── Modal ─────────────────────────────────────────────────────────────────────
+function showModal(icon, title, msg, actionType) {
+  document.getElementById('modalIcon').innerHTML = icon;
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').innerHTML = msg;
+  const btn = document.getElementById('modalConfirmBtn');
+  btn.className = 'modal-btn-confirm ' + actionType;
+  btn.textContent = actionType === 'approve' ? 'Yes, Approve' : 'Yes, Reject';
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('confirmModal').classList.remove('show');
+  pendingAction = null;
+}
+
+// Close modal on overlay click
+document.getElementById('confirmModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showToast(msg, type = 'info') {
+  const icons = {success:'&#x2714;', error:'&#x2716;', info:'&#x2139;'};
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span class="toast-icon">${icons[type]||'&#x2139;'}</span><span class="toast-msg">${escHtml(msg)}</span><button class="toast-close" onclick="this.parentElement.remove()">&#x2715;</button>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('fading');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+async function apiFetch(path, opts = {}) {
+  const headers = {'Content-Type': 'application/json'};
+  if (session && session.token) headers['X-Session-Token'] = session.token;
+  const res = await fetch(API_BASE + path, {...opts, headers: {...headers, ...(opts.headers||{})}});
+  if (res.status === 401) {
+    sessionStorage.removeItem(SESSION_KEY);
+    window.location.href = 'login.html';
+    throw new Error('Session expired');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+function makeInfoGrid(fields) {
+  return fields.map(([label, value]) => {
+    const empty = !value || value === '—';
+    return `<div class="info-field">
+      <div class="info-label">${escHtml(label)}</div>
+      <div class="info-value${empty ? ' empty' : ''}">${empty ? '—' : escHtml(String(value))}</div>
+    </div>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmtNum(n) {
+  const v = parseFloat(n);
+  if (isNaN(v)) return '0.00';
+  if (Number.isInteger(v) && Math.abs(v) < 10000) return v.toLocaleString('en-IN');
+  return v.toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  try {
+    const dt = new Date(d);
+    if (isNaN(dt)) return String(d);
+    return dt.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+  } catch(e) { return String(d); }
+}
+
+function fmtDateTime(d) {
+  if (!d) return '—';
+  try {
+    const dt = new Date(d);
+    if (isNaN(dt)) return String(d);
+    return dt.toLocaleString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  } catch(e) { return String(d); }
+}
+
+function capitalize(s) {
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+</script>
+</body>
+</html>

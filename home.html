@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPI ERP | Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #1a2744;
+      --navy-light: #243562;
+      --blue: #0a6ed1;
+      --blue-light: #e8f1fb;
+      --gold: #c8a84b;
+      --gold-light: #fdf6e3;
+      --green: #107e3e;
+      --green-light: #e5f5ec;
+      --amber: #e76500;
+      --amber-light: #fef3e6;
+      --purple: #6c2eb9;
+      --purple-light: #f3edfc;
+      --red: #bb0000;
+      --red-light: #fce8e8;
+      --grey: #6a6d70;
+      --grey-light: #f0f2f5;
+      --white: #ffffff;
+      --text-dark: #32363a;
+      --text-mid: #556070;
+      --text-light: #8c9196;
+      --border: #d9dbdd;
+      --shadow-sm: 0 1px 4px rgba(0,0,0,0.08);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.13);
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+
+    body {
+      font-family: '72', 'Segoe UI', Arial, sans-serif;
+      background: var(--grey-light);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* ─── SHELL BAR ──────────────────────────────────────────── */
+    .shell-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      height: 48px;
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .shell-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .sap-logo {
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .shell-divider {
+      width: 1px;
+      height: 24px;
+      background: rgba(255,255,255,0.25);
+      flex-shrink: 0;
+    }
+
+    .shell-title {
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .shell-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .bell-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      color: var(--gold);
+    }
+
+    .bell-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--gold);
+    }
+
+    .bell-badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 8px;
+      height: 8px;
+      background: #e74c3c;
+      border-radius: 50%;
+      border: 1.5px solid var(--navy);
+    }
+
+    .user-menu {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s;
+    }
+
+    .user-menu:hover { background: rgba(255,255,255,0.08); }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), #a07830);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(200,168,75,0.5);
+    }
+
+    .username {
+      color: var(--white);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .caret {
+      color: rgba(255,255,255,0.65);
+      font-size: 10px;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      background: var(--white);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      min-width: 160px;
+      overflow: hidden;
+      display: none;
+      z-index: 2000;
+      border: 1px solid var(--border);
+    }
+
+    .dropdown-menu.open { display: block; }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: background 0.1s;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+    }
+
+    .dropdown-item:hover { background: var(--grey-light); }
+
+    .dropdown-item.danger { color: var(--red); }
+
+    .dropdown-sep {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    /* ─── BREADCRUMB ─────────────────────────────────────────── */
+    .breadcrumb-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 0;
+    }
+
+    .breadcrumb-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-light);
+    }
+
+    .breadcrumb-inner a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    .breadcrumb-inner a:hover { text-decoration: underline; }
+
+    /* ─── MAIN CONTENT ───────────────────────────────────────── */
+    .main-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    /* ─── WELCOME BANNER ─────────────────────────────────────── */
+    .welcome-banner {
+      background: linear-gradient(135deg, #1a2744 0%, #0a6ed1 60%, #1a8cff 100%);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      color: var(--white);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-banner::before {
+      content: '';
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .welcome-banner::after {
+      content: '';
+      position: absolute;
+      right: 60px;
+      bottom: -60px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.04);
+    }
+
+    .welcome-text h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    .welcome-text p {
+      font-size: 14px;
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      background: rgba(200,168,75,0.25);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .welcome-date {
+      text-align: right;
+      opacity: 0.8;
+    }
+
+    .welcome-date .date-big {
+      font-size: 28px;
+      font-weight: 300;
+      line-height: 1.1;
+    }
+
+    .welcome-date .date-sub {
+      font-size: 12px;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+
+    /* ─── STATS CARDS ────────────────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .stats-row { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 20px 20px 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border-left: 4px solid transparent;
+      transition: box-shadow 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .stat-card.blue   { border-left-color: var(--blue); }
+    .stat-card.amber  { border-left-color: var(--amber); }
+    .stat-card.green  { border-left-color: var(--green); }
+    .stat-card.purple { border-left-color: var(--purple); }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .stat-card.blue   .stat-icon { background: var(--blue-light); }
+    .stat-card.amber  .stat-icon { background: var(--amber-light); }
+    .stat-card.green  .stat-icon { background: var(--green-light); }
+    .stat-card.purple .stat-icon { background: var(--purple-light); }
+
+    .stat-info { flex: 1; }
+
+    .stat-number {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+    }
+
+    .stat-card.blue   .stat-number { color: var(--blue); }
+    .stat-card.amber  .stat-number { color: var(--amber); }
+    .stat-card.green  .stat-number { color: var(--green); }
+    .stat-card.purple .stat-number { color: var(--purple); }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-top: 4px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* skeleton loader */
+    .skeleton {
+      background: linear-gradient(90deg, #e8eaed 25%, #f5f6f8 50%, #e8eaed 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 4px;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-num  { width: 60px; height: 30px; margin-bottom: 6px; }
+    .skeleton-lbl  { width: 100px; height: 12px; }
+    .skeleton-icon { width: 48px; height: 48px; border-radius: 12px; }
+
+    /* ─── MODULE TILES ───────────────────────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 16px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 900px) { .tiles-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 500px) { .tiles-grid { grid-template-columns: 1fr; } }
+
+    .tile {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      height: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      transition: box-shadow 0.2s, transform 0.2s;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .tile:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+    }
+
+    .tile::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .tile.blue::before   { background: var(--blue); }
+    .tile.green::before  { background: var(--green); }
+    .tile.amber::before  { background: var(--amber); }
+    .tile.grey::before   { background: var(--grey); }
+
+    .tile-icon {
+      font-size: 36px;
+      line-height: 1;
+    }
+
+    .tile-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .tile-sub {
+      font-size: 11px;
+      color: var(--text-light);
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    /* tile overlay states */
+    .tile-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .tile.disabled {
+      cursor: not-allowed;
+    }
+
+    .tile.disabled:hover {
+      transform: none;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .overlay-approver {
+      background: rgba(240,242,245,0.88);
+      color: var(--amber);
+    }
+
+    .overlay-soon {
+      background: rgba(30,30,40,0.6);
+      color: var(--white);
+    }
+
+    .overlay-icon { font-size: 22px; }
+
+    /* ─── RECENT GRN TABLE ───────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .view-all-link {
+      font-size: 13px;
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .view-all-link:hover { text-decoration: underline; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: #f7f8fa;
+      color: var(--text-light);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 10px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f0f2f5;
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody tr:hover { background: #f7f9fc; }
+
+    tbody td {
+      padding: 12px 16px;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+
+    .doc-no {
+      font-weight: 600;
+      color: var(--blue);
+      font-family: 'Courier New', monospace;
+    }
+
+    .amount {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* STATUS BADGES */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      gap: 4px;
+    }
+
+    .badge::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .badge-draft      { background: var(--blue-light);   color: var(--blue);   }
+    .badge-draft::before { background: var(--blue); }
+    .badge-submitted  { background: var(--amber-light);  color: var(--amber);  }
+    .badge-submitted::before { background: var(--amber); }
+    .badge-approved   { background: var(--green-light);  color: var(--green);  }
+    .badge-approved::before { background: var(--green); }
+    .badge-rejected   { background: var(--red-light);    color: var(--red);    }
+    .badge-rejected::before { background: var(--red); }
+    .badge-cancelled  { background: #f0f2f5; color: var(--grey); }
+    .badge-cancelled::before { background: var(--grey); }
+
+    /* skeleton table rows */
+    .skeleton-row td { padding: 14px 16px; }
+    .skeleton-cell { height: 13px; border-radius: 3px; }
+
+    /* table empty state */
+    .table-empty {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-light);
+      font-size: 14px;
+    }
+
+    .table-empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+    /* ─── PENDING APPROVALS (manager view) ───────────────────── */
+    #pendingSection { display:none; margin-bottom:24px; }
+    .pending-header {
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:8px;
+    }
+    .pending-title {
+      font-size:15px; font-weight:700; color:#8a4e00;
+      display:flex; align-items:center; gap:8px;
+    }
+    .pending-badge {
+      background:var(--amber); color:#fff;
+      font-size:11px; font-weight:700;
+      padding:2px 9px; border-radius:20px;
+    }
+    .pending-link {
+      font-size:13px; color:var(--blue); text-decoration:none; font-weight:500;
+    }
+    .pending-link:hover { text-decoration:underline; }
+    .pend-empty {
+      padding:32px; text-align:center; color:#27ae60;
+      font-size:14px; font-weight:600;
+    }
+    /* action buttons inside approval table */
+    .btn-approve {
+      height:28px; padding:0 12px; border-radius:4px; border:none;
+      background:#107e3e; color:#fff; font-size:12px; font-weight:600;
+      cursor:pointer; margin-right:4px; transition:background .15s;
+    }
+    .btn-approve:hover { background:#0a5f2e; }
+    .btn-reject {
+      height:28px; padding:0 12px; border-radius:4px; border:none;
+      background:#fff; color:#bb0000; border:1px solid #bb0000;
+      font-size:12px; font-weight:600; cursor:pointer; transition:all .15s;
+    }
+    .btn-reject:hover { background:#fff5f5; }
+    .btn-view {
+      height:28px; padding:0 10px; border-radius:4px; border:none;
+      background:#e8f1fd; color:#0070f2; font-size:12px; font-weight:600;
+      cursor:pointer; text-decoration:none; display:inline-flex;
+      align-items:center; transition:background .15s;
+    }
+    .btn-view:hover { background:#cde0f8; }
+
+    /* Remarks mini-modal */
+    .remarks-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:8000;
+      display:none; align-items:center; justify-content:center;
+    }
+    .remarks-overlay.open { display:flex; }
+    .remarks-box {
+      background:#fff; border-radius:10px; padding:28px 28px 20px;
+      width:420px; box-shadow:0 12px 40px rgba(0,0,0,.25);
+    }
+    .remarks-box h3 { font-size:15px; margin-bottom:14px; color:#bb0000; }
+    .remarks-box textarea {
+      width:100%; height:90px; border:1px solid #ddd; border-radius:6px;
+      padding:10px; font-size:13px; font-family:inherit; resize:vertical;
+      box-sizing:border-box;
+    }
+    .remarks-box textarea:focus { outline:none; border-color:#0070f2; }
+    .remarks-actions { display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+    .remarks-actions button { height:34px; padding:0 18px; border-radius:6px; border:none; cursor:pointer; font-size:13px; font-weight:600; }
+    #rmkConfirm { background:#bb0000; color:#fff; }
+    #rmkCancel  { background:#f0f2f5; color:#555; }
+
+    /* ─── TOAST ──────────────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideUp 0.3s ease;
+      max-width: 320px;
+    }
+
+    .toast.error { background: var(--red); }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+  </style>
+</head>
+<body>
+
+<!-- ─── SHELL BAR ──────────────────────────────────────────────────── -->
+<header class="shell-bar">
+  <div class="shell-left">
+    <!-- SAP Logo SVG -->
+    <div class="sap-logo">
+      <svg width="40" height="22" viewBox="0 0 40 22" xmlns="http://www.w3.org/2000/svg">
+        <rect width="40" height="22" rx="3" fill="#0078d4"/>
+        <text x="5" y="16" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#ffffff" letter-spacing="1">SAP</text>
+      </svg>
+    </div>
+    <div class="shell-divider"></div>
+    <span class="shell-title">MPI ERP &nbsp;|&nbsp; Materials Management</span>
+  </div>
+
+  <div class="shell-right">
+    <!-- Bell -->
+    <button class="bell-btn" title="Notifications" onclick="showToast('No new notifications', 'info')">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6V11a6 6 0 0 0-5-5.91V4a1 1 0 1 0-2 0v1.09A6 6 0 0 0 6 11v5l-2 2v1h16v-1l-2-2z"/>
+      </svg>
+      <span class="bell-badge"></span>
+    </button>
+
+    <!-- User Menu -->
+    <div class="user-menu" id="userMenu" onclick="toggleDropdown()">
+      <div class="avatar" id="userAvatar">--</div>
+      <span class="username" id="userName">Loading…</span>
+      <span class="caret">▾</span>
+
+      <div class="dropdown-menu" id="dropdownMenu">
+        <button class="dropdown-item" onclick="window.location.href='#profile'">
+          <span>👤</span> My Profile
+        </button>
+        <div class="dropdown-sep"></div>
+        <button class="dropdown-item danger" onclick="logout()">
+          <span>🚪</span> Logout
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ─── BREADCRUMB ─────────────────────────────────────────────────── -->
+<nav class="breadcrumb-bar">
+  <div class="breadcrumb-inner">
+    <a href="home.html">Home</a>
+    <span>›</span>
+    <span>Dashboard</span>
+  </div>
+</nav>
+
+<!-- ─── MAIN CONTENT ───────────────────────────────────────────────── -->
+<main class="main-content">
+
+  <!-- WELCOME BANNER -->
+  <div class="welcome-banner">
+    <div class="welcome-text">
+      <h2 id="welcomeMsg">Good Morning, User!</h2>
+      <p>
+        <span id="roleText">Role: —</span>
+        <span class="role-badge" id="roleBadge">Loading</span>
+      </p>
+    </div>
+    <div class="welcome-date">
+      <div class="date-big" id="dateBig">—</div>
+      <div class="date-sub" id="dateSub">—</div>
+    </div>
+  </div>
+
+  <!-- STATS CARDS -->
+  <div class="stats-row" id="statsRow">
+    <!-- skeletons initially -->
+    <div class="stat-card blue">
+      <div class="stat-icon skeleton skeleton-icon"></div>
+      <div class="stat-info">
+        <div class="skeleton skeleton-num"></div>
+        <div class="skeleton skeleton-lbl"></div>
+      </div>
+    </div>
+    <div class="stat-card amber">
+      <div class="stat-icon skeleton skeleton-icon"></div>
+      <div class="stat-info">
+        <div class="skeleton skeleton-num"></div>
+        <div class="skeleton skeleton-lbl"></div>
+      </div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-icon skeleton skeleton-icon"></div>
+      <div class="stat-info">
+        <div class="skeleton skeleton-num"></div>
+        <div class="skeleton skeleton-lbl"></div>
+      </div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-icon skeleton skeleton-icon"></div>
+      <div class="stat-info">
+        <div class="skeleton skeleton-num"></div>
+        <div class="skeleton skeleton-lbl"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULE TILES -->
+  <div class="section-header">
+    <div class="section-title">Quick Access</div>
+  </div>
+  <div class="tiles-grid" id="tilesGrid">
+    <!-- GRN Entry -->
+    <a class="tile blue" href="grn-entry-v2.html" id="tileGRN">
+      <div class="tile-icon">📦</div>
+      <div class="tile-title">GRN Entry</div>
+      <div class="tile-sub">Create & manage goods receipts</div>
+    </a>
+
+    <!-- Vendor Master -->
+    <a class="tile green" href="vendor-master.html" id="tileVendor">
+      <div class="tile-icon">🏢</div>
+      <div class="tile-title">Vendor Master</div>
+      <div class="tile-sub">Manage supplier records</div>
+    </a>
+
+    <!-- GRN Approval (rendered by JS based on user_type) -->
+    <div id="tileApprovalWrap">
+      <a class="tile amber" href="approval.html" id="tileApproval">
+        <div class="tile-icon">✅</div>
+        <div class="tile-title">GRN Approval</div>
+        <div class="tile-sub">Review and approve GRNs</div>
+      </a>
+    </div>
+
+    <!-- Reports -->
+    <div class="tile grey disabled" id="tileReports" title="Coming Soon">
+      <div class="tile-icon">📊</div>
+      <div class="tile-title">Reports</div>
+      <div class="tile-sub">Analytics & reporting</div>
+      <div class="tile-overlay overlay-soon">
+        <span class="overlay-icon">🔒</span>
+        Coming Soon
+      </div>
+    </div>
+  </div>
+
+  <!-- PENDING APPROVALS (visible to approver only) -->
+  <div id="pendingSection">
+    <div class="pending-header">
+      <div class="pending-title">
+        ⏳ Pending Approvals
+        <span class="pending-badge" id="pendingCount">0</span>
+      </div>
+      <a href="approval.html" class="pending-link">Open Full Approval Screen →</a>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table id="pendingTable">
+          <thead>
+            <tr>
+              <th>Doc No</th>
+              <th>Date</th>
+              <th>Supplier</th>
+              <th>Invoice No</th>
+              <th style="text-align:right">Amount (₹)</th>
+              <th>Submitted By</th>
+              <th>Submitted On</th>
+              <th style="text-align:center">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="pendingTableBody">
+            <tr><td colspan="8" class="pend-empty">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECENT GRN TABLE -->
+  <div class="section-header">
+    <div class="section-title">Recent GRNs</div>
+    <a href="grn-entry-v2.html" class="view-all-link">View All GRNs →</a>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table id="recentTable">
+        <thead>
+          <tr>
+            <th>Doc No</th>
+            <th>Date</th>
+            <th>Supplier</th>
+            <th style="text-align:right">Amount</th>
+            <th>Status</th>
+            <th>Created On</th>
+          </tr>
+        </thead>
+        <tbody id="recentTableBody">
+          <!-- skeleton rows -->
+          <tr class="skeleton-row"><td><div class="skeleton skeleton-cell" style="width:90px"></div></td><td><div class="skeleton skeleton-cell" style="width:80px"></div></td><td><div class="skeleton skeleton-cell" style="width:160px"></div></td><td><div class="skeleton skeleton-cell" style="width:70px;margin-left:auto"></div></td><td><div class="skeleton skeleton-cell" style="width:80px"></div></td><td><div class="skeleton skeleton-cell" style="width:100px"></div></td></tr>
+          <tr class="skeleton-row"><td><div class="skeleton skeleton-cell" style="width:90px"></div></td><td><div class="skeleton skeleton-cell" style="width:80px"></div></td><td><div class="skeleton skeleton-cell" style="width:140px"></div></td><td><div class="skeleton skeleton-cell" style="width:70px;margin-left:auto"></div></td><td><div class="skeleton skeleton-cell" style="width:80px"></div></td><td><div class="skeleton skeleton-cell" style="width:100px"></div></td></tr>
+          <tr class="skeleton-row"><td><div class="skeleton skeleton-cell" style="width:90px"></div></td><td><div class="skeleton skeleton-cell" style="width:80px"></div></td><td><div class="skeleton skeleton-cell" style="width:180px"></div></td><td><div class="skeleton skeleton-cell" style="width:70px;margin-left:auto"></div></td><td><div class="skeleton skeleton-cell" style="width:80px"></div></td><td><div class="skeleton skeleton-cell" style="width:100px"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<!-- ─── REJECT REMARKS MODAL ─────────────────────────────────────────── -->
+<div class="remarks-overlay" id="remarksOverlay">
+  <div class="remarks-box">
+    <h3>✗ Reject GRN — <span id="rmkDocno"></span></h3>
+    <p style="font-size:13px;color:#555;margin-bottom:10px;">Please provide a reason for rejection (required):</p>
+    <textarea id="rmkText" placeholder="Enter rejection reason (minimum 5 characters)..."></textarea>
+    <div id="rmkErr" style="color:#bb0000;font-size:12px;margin-top:4px;display:none;">Rejection reason is required (min 5 characters).</div>
+    <div class="remarks-actions">
+      <button id="rmkCancel" onclick="closeRemarksModal()">Cancel</button>
+      <button id="rmkConfirm" onclick="confirmReject()">Confirm Reject</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── TOAST CONTAINER ────────────────────────────────────────────── -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  const API_BASE = 'http://localhost:3000/api';
+  const SESSION_KEY = 'grn_session';
+
+  // ── helpers ──────────────────────────────────────────────────────────
+
+  function getSession() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
+
+  function authHeaders() {
+    const s = getSession();
+    return {
+      'Content-Type': 'application/json',
+      'X-Session-Token': s ? s.token : ''
+    };
+  }
+
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast' + (type === 'error' ? ' error' : '');
+    el.innerHTML = (type === 'error' ? '⚠️ ' : 'ℹ️ ') + msg;
+    container.appendChild(el);
+    setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.4s'; setTimeout(() => el.remove(), 400); }, 4000);
+  }
+
+  async function logout() {
+    try {
+      await fetch(`${API_BASE}/auth/logout`, { method: 'POST', headers: authHeaders() });
+    } catch (e) { /* ignore network errors on logout */ }
+    sessionStorage.removeItem(SESSION_KEY);
+    window.location.href = 'login.html';
+  }
+
+  function toggleDropdown() {
+    const menu = document.getElementById('dropdownMenu');
+    menu.classList.toggle('open');
+  }
+
+  // close dropdown when clicking outside
+  document.addEventListener('click', function(e) {
+    const menu = document.getElementById('userMenu');
+    if (menu && !menu.contains(e.target)) {
+      document.getElementById('dropdownMenu').classList.remove('open');
+    }
+  });
+
+  // ── welcome banner ────────────────────────────────────────────────────
+
+  function renderWelcome(session) {
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
+    const fullName = session.full_name || session.username || 'User';
+
+    document.getElementById('welcomeMsg').textContent = `${greeting}, ${fullName}!`;
+
+    const userType = (session.user_type || '').toLowerCase();
+    const roleLabel = userType === 'approver' ? 'Approver' : 'Maker';
+    document.getElementById('roleText').textContent = 'Role:';
+    document.getElementById('roleBadge').textContent = roleLabel;
+
+    // date display
+    const opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    const dateStr = now.toLocaleDateString('en-US', opts);
+    const dateParts = dateStr.split(',');
+    document.getElementById('dateBig').textContent = now.getDate() + ' ' +
+      now.toLocaleDateString('en-US', { month: 'short' }) + ' ' + now.getFullYear();
+    document.getElementById('dateSub').textContent =
+      now.toLocaleDateString('en-US', { weekday: 'long' });
+
+    // shell bar
+    const initials = fullName.split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('userName').textContent = fullName;
+
+    // approval tile visibility
+    const approvalWrap = document.getElementById('tileApprovalWrap');
+    if (userType !== 'approver') {
+      approvalWrap.innerHTML = `
+        <div class="tile amber disabled" id="tileApproval" title="Approver Access Only" style="cursor:not-allowed">
+          <div class="tile-icon" style="filter:grayscale(0.6)">✅</div>
+          <div class="tile-title" style="color:#999">GRN Approval</div>
+          <div class="tile-sub" style="color:#bbb">Review and approve GRNs</div>
+          <div class="tile-overlay overlay-approver">
+            <span class="overlay-icon">🔒</span>
+            Approver Access Only
+          </div>
+        </div>`;
+    }
+  }
+
+  // ── stats cards ───────────────────────────────────────────────────────
+
+  function renderStats(data) {
+    const cards = [
+      { cls: 'blue',   icon: '📋', value: data.total_grns      ?? 0, label: 'Total GRNs' },
+      { cls: 'amber',  icon: '⏳', value: data.pending_approval ?? 0, label: 'Pending Approval' },
+      { cls: 'green',  icon: '✅', value: data.approved_today   ?? 0, label: 'Approved Today' },
+      { cls: 'purple', icon: '🏢', value: data.active_vendors   ?? 0, label: 'Active Vendors' }
+    ];
+
+    document.getElementById('statsRow').innerHTML = cards.map(c => `
+      <div class="stat-card ${c.cls}">
+        <div class="stat-icon">${c.icon}</div>
+        <div class="stat-info">
+          <div class="stat-number">${Number(c.value).toLocaleString()}</div>
+          <div class="stat-label">${c.label}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── recent grn table ──────────────────────────────────────────────────
+
+  function statusBadge(status) {
+    const map = {
+      DRAFT:      'draft',
+      SUBMITTED:  'submitted',
+      APPROVED:   'approved',
+      REJECTED:   'rejected',
+      CANCELLED:  'cancelled'
+    };
+    const key = (status || '').toUpperCase();
+    const cls = map[key] || 'draft';
+    return `<span class="badge badge-${cls}">${key || 'DRAFT'}</span>`;
+  }
+
+  function fmtDate(str) {
+    if (!str) return '—';
+    try {
+      return new Date(str).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    } catch { return str; }
+  }
+
+  function fmtAmt(val) {
+    if (val === undefined || val === null) return '—';
+    return Number(val).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function renderTable(rows) {
+    const tbody = document.getElementById('recentTableBody');
+    if (!rows || rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" class="table-empty">
+        <div class="table-empty-icon">📭</div>
+        No recent GRNs found.
+      </td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `
+      <tr onclick="window.location.href='grn-entry-v2.html'" title="Open GRN ${r.docno||''}">
+        <td class="doc-no">${r.docno||'—'}</td>
+        <td>${fmtDate(r.docdate)}</td>
+        <td>${r.supplier_name||'—'}</td>
+        <td class="amount">${fmtAmt(r.total_amount)}</td>
+        <td>${statusBadge(r.status)}</td>
+        <td>${fmtDate(r.created_on)}</td>
+      </tr>
+    `).join('');
+  }
+
+  // ── pending approvals (manager/approver only) ─────────────────────────
+
+  let rejectDocno = null;
+
+  async function loadPendingApprovals() {
+    try {
+      const res = await fetch(`${API_BASE}/approval/pending`, { headers: authHeaders() });
+      if (!res.ok) return;
+      const rows = await res.json();
+      const badge = document.getElementById('pendingCount');
+      if (badge) badge.textContent = rows.length;
+      renderPendingTable(rows);
+    } catch(err) {
+      console.error('Pending load error:', err);
+    }
+  }
+
+  function renderPendingTable(rows) {
+    const tbody = document.getElementById('pendingTableBody');
+    if (!rows || rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" class="pend-empty">✅ No GRNs pending approval — all clear!</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = rows.map(r => `
+      <tr id="prow-${r.docno}">
+        <td class="doc-no">${r.docno}</td>
+        <td>${fmtDate(r.docdate)}</td>
+        <td><strong>${r.supplier_name||'—'}</strong><br/><small style="color:#888">${r.supplier_id||''}</small></td>
+        <td>${r.invoice_no||'—'}</td>
+        <td class="amount">₹${fmtAmt(r.total_amount)}</td>
+        <td>${r.submitted_by||'—'}</td>
+        <td>${fmtDate(r.submitted_on)}</td>
+        <td style="text-align:center;white-space:nowrap">
+          <a href="approval.html?docno=${r.docno}" class="btn-view" title="Open in Approval Screen">👁 View</a>
+          <button class="btn-approve" onclick="approveGrn('${r.docno}',this)" title="Approve this GRN">✓ Approve</button>
+          <button class="btn-reject"  onclick="openRejectModal('${r.docno}')" title="Reject this GRN">✗ Reject</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function approveGrn(docno, btn) {
+    if (!confirm(`Approve GRN ${docno}?`)) return;
+    btn.disabled = true; btn.textContent = '...';
+    try {
+      const res = await fetch(`${API_BASE}/approval/approve`, {
+        method:'POST', headers: authHeaders(),
+        body: JSON.stringify({ docno, remarks: 'Approved from Home Dashboard' })
+      });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || 'Approval failed', 'error'); btn.disabled=false; btn.textContent='✓ Approve'; return; }
+      showToast(`GRN ${docno} approved successfully`, 'success');
+      const row = document.getElementById('prow-'+docno);
+      if (row) { row.style.transition='opacity .4s'; row.style.opacity='0'; setTimeout(()=>row.remove(),400); }
+      const badge = document.getElementById('pendingCount');
+      if (badge) badge.textContent = Math.max(0, parseInt(badge.textContent||0)-1);
+      loadDashboard(); // refresh stats
+    } catch(err) {
+      showToast('Network error during approval', 'error');
+      btn.disabled=false; btn.textContent='✓ Approve';
+    }
+  }
+
+  function openRejectModal(docno) {
+    rejectDocno = docno;
+    document.getElementById('rmkDocno').textContent = docno;
+    document.getElementById('rmkText').value = '';
+    document.getElementById('rmkErr').style.display = 'none';
+    document.getElementById('remarksOverlay').classList.add('open');
+    setTimeout(()=>document.getElementById('rmkText').focus(), 100);
+  }
+
+  function closeRemarksModal() {
+    document.getElementById('remarksOverlay').classList.remove('open');
+    rejectDocno = null;
+  }
+
+  async function confirmReject() {
+    const remarks = document.getElementById('rmkText').value.trim();
+    if (remarks.length < 5) {
+      document.getElementById('rmkErr').style.display = 'block';
+      return;
+    }
+    document.getElementById('rmkErr').style.display = 'none';
+    const docno = rejectDocno;
+    document.getElementById('rmkConfirm').disabled = true;
+    document.getElementById('rmkConfirm').textContent = '...';
+    try {
+      const res = await fetch(`${API_BASE}/approval/reject`, {
+        method:'POST', headers: authHeaders(),
+        body: JSON.stringify({ docno, remarks })
+      });
+      const data = await res.json();
+      closeRemarksModal();
+      if (!res.ok) { showToast(data.error || 'Rejection failed', 'error'); return; }
+      showToast(`GRN ${docno} rejected`, 'info');
+      const row = document.getElementById('prow-'+docno);
+      if (row) { row.style.transition='opacity .4s'; row.style.opacity='0'; setTimeout(()=>row.remove(),400); }
+      const badge = document.getElementById('pendingCount');
+      if (badge) badge.textContent = Math.max(0, parseInt(badge.textContent||0)-1);
+      loadDashboard();
+    } catch(err) {
+      showToast('Network error during rejection', 'error');
+    } finally {
+      document.getElementById('rmkConfirm').disabled = false;
+      document.getElementById('rmkConfirm').textContent = 'Confirm Reject';
+    }
+  }
+
+  // ── load dashboard ────────────────────────────────────────────────────
+
+  async function loadDashboard() {
+    try {
+      const res = await fetch(`${API_BASE}/dashboard`, { headers: authHeaders() });
+      if (res.status === 401) { sessionStorage.removeItem(SESSION_KEY); window.location.href='login.html'; return; }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      renderStats(data);
+      renderTable(data.recent_grns || []);
+    } catch (err) {
+      console.error('Dashboard load error:', err);
+      renderStats({ total_grns:0, pending_approval:0, approved_today:0, active_vendors:0 });
+      renderTable([]);
+      showToast('Could not load dashboard data. Check server connection.', 'error');
+    }
+  }
+
+  // ── init ──────────────────────────────────────────────────────────────
+
+  (function init() {
+    const session = getSession();
+    if (!session || !session.token) { window.location.href = 'login.html'; return; }
+
+    renderWelcome(session);
+    loadDashboard();
+
+    // Show pending approvals section for approvers
+    if ((session.user_type || '').toLowerCase() === 'approver') {
+      document.getElementById('pendingSection').style.display = 'block';
+      loadPendingApprovals();
+    }
+  })();
+</script>
+</body>
+</html>

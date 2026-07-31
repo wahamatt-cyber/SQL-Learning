@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta http-equiv="refresh" content="0;url=login.html"/>
+<title>MPI ERP — Redirecting...</title>
+<style>
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#0d1b2a;color:#fff;
+       display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}
+  .msg{text-align:center;}
+  .logo{font-size:2rem;font-weight:800;color:#c8a84b;letter-spacing:2px;}
+  p{color:rgba(255,255,255,0.6);margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="msg">
+  <div class="logo">MPI ERP</div>
+  <p>Loading...</p>
+</div>
+<script>
+  // Check session — go to home if already logged in, else login
+  const s = sessionStorage.getItem('grn_session');
+  if(s){
+    try{
+      const session = JSON.parse(s);
+      if(session && session.token){ window.location.href='home.html'; }
+      else { window.location.href='login.html'; }
+    }catch(e){ window.location.href='login.html'; }
+  } else {
+    window.location.href='login.html';
+  }
+</script>
+</body>
+</html>

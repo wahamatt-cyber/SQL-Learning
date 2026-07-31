@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>MPI ERP — Database Schema Diagram</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0d1b2a;color:#e0e6f0;min-height:100vh;}
+
+/* ── HEADER ── */
+#hdr{background:linear-gradient(135deg,#1a2744,#0d1b2a);padding:20px 32px;border-bottom:1px solid rgba(200,168,75,0.3);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+#hdr h1{font-size:20px;font-weight:800;color:#c8a84b;letter-spacing:1px;}
+#hdr p{font-size:12px;color:rgba(255,255,255,0.5);margin-top:3px;}
+.hdr-right{display:flex;gap:10px;align-items:center;font-size:12px;color:rgba(255,255,255,0.5);}
+.legend-item{display:flex;align-items:center;gap:5px;}
+.leg-dot{width:10px;height:10px;border-radius:50%;}
+
+/* ── CANVAS ── */
+#canvas-wrap{overflow:auto;padding:32px;min-height:calc(100vh - 80px);position:relative;}
+#canvas{position:relative;width:2200px;height:1600px;}
+
+/* ── SVG LINES ── */
+#svg-layer{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+/* ── TABLE BOXES ── */
+.tbl{position:absolute;background:#162033;border-radius:10px;box-shadow:0 4px 24px rgba(0,0,0,0.5);z-index:10;min-width:230px;border:1px solid rgba(255,255,255,0.08);transition:box-shadow .2s;}
+.tbl:hover{box-shadow:0 6px 32px rgba(200,168,75,0.25);border-color:rgba(200,168,75,0.4);z-index:20;}
+.tbl-head{padding:9px 13px 8px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:8px;cursor:default;}
+.tbl-icon{font-size:14px;}
+.tbl-name{font-size:12px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;}
+.tbl-rows{font-size:10px;margin-left:auto;opacity:0.7;font-weight:500;}
+.tbl-body{padding:0;}
+.col-row{display:flex;align-items:center;padding:4px 12px;border-top:1px solid rgba(255,255,255,0.04);gap:6px;font-size:11px;}
+.col-row:hover{background:rgba(255,255,255,0.04);}
+.col-key{font-size:9px;font-weight:800;padding:1px 5px;border-radius:3px;min-width:26px;text-align:center;flex-shrink:0;}
+.pk{background:#c8a84b;color:#0d1b2a;}
+.fk{background:#0070f2;color:#fff;}
+.uk{background:#27ae60;color:#fff;}
+.col-name{font-weight:600;color:#d0d8e8;flex:1;}
+.col-type{font-size:10px;color:#6a7fa0;white-space:nowrap;}
+.col-null{font-size:9px;color:#e9730c;margin-left:2px;}
+
+/* ── COLOR THEMES ── */
+.theme-master .tbl-head{background:linear-gradient(135deg,#1a4a2e,#0f3020);border-bottom:2px solid #27ae60;}
+.theme-master .tbl-name{color:#4dbe7d;}
+.theme-header .tbl-head{background:linear-gradient(135deg,#0a3a6b,#061f3d);border-bottom:2px solid #0070f2;}
+.theme-header .tbl-name{color:#5aaeff;}
+.theme-line .tbl-head{background:linear-gradient(135deg,#2a1f4a,#17103a);border-bottom:2px solid #7c45d4;}
+.theme-line .tbl-name{color:#a87de8;}
+.theme-log .tbl-head{background:linear-gradient(135deg,#4a2a00,#2e1a00);border-bottom:2px solid #e9730c;}
+.theme-log .tbl-name{color:#f5a23d;}
+.theme-user .tbl-head{background:linear-gradient(135deg,#4a001a,#2e0010);border-bottom:2px solid #bb0000;}
+.theme-user .tbl-name{color:#f06080;}
+
+/* ── INFO PANEL ── */
+#info-panel{position:fixed;bottom:20px;right:20px;background:#162033;border:1px solid rgba(200,168,75,0.4);border-radius:10px;padding:14px 18px;font-size:12px;z-index:200;min-width:280px;}
+#info-panel h4{color:#c8a84b;font-size:13px;margin-bottom:8px;}
+.info-row{display:flex;justify-content:space-between;gap:20px;padding:3px 0;border-top:1px solid rgba(255,255,255,0.06);}
+.info-label{color:#6a7fa0;}
+.info-val{color:#d0d8e8;font-weight:600;}
+
+/* ── FK TOOLTIP ── */
+.fk-label{font-size:9px;fill:rgba(0,112,242,0.9);font-weight:700;}
+</style>
+</head>
+<body>
+
+<div id="hdr">
+  <div>
+    <h1>🗄 MPI ERP — Database Schema</h1>
+    <p>PostgreSQL · erpdb · 14 Tables · erp_user</p>
+  </div>
+  <div class="hdr-right">
+    <div class="legend-item"><div class="leg-dot" style="background:#c8a84b"></div> Primary Key</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#0070f2"></div> Foreign Key</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#27ae60"></div> Unique Key</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#4dbe7d;border-radius:3px;width:14px;height:14px;"></div> Master</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#5aaeff;border-radius:3px;width:14px;height:14px;"></div> Header</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#a87de8;border-radius:3px;width:14px;height:14px;"></div> Line Table</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#f5a23d;border-radius:3px;width:14px;height:14px;"></div> Log</div>
+    <div class="legend-item"><div class="leg-dot" style="background:#f06080;border-radius:3px;width:14px;height:14px;"></div> User</div>
+  </div>
+</div>
+
+<div id="canvas-wrap">
+  <div id="canvas">
+    <svg id="svg-layer" xmlns="http://www.w3.org/2000/svg"></svg>
+
+    <!-- ════ MASTER TABLES ════ -->
+
+    <!-- supplier_master  (left top) -->
+    <div class="tbl theme-master" id="t_supplier_master" style="left:40px;top:40px;">
+      <div class="tbl-head"><span class="tbl-icon">🏢</span><span class="tbl-name">supplier_master</span><span class="tbl-rows">Vendor Master</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">supplier_id</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key" style="min-width:26px"></span><span class="col-name">supplier_name</span><span class="col-type">VARCHAR(200)</span><span class="col-null">NN</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">supplier_type</span><span class="col-type">VARCHAR(30)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">supplier_group</span><span class="col-type">VARCHAR(5)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">supplier_address</span><span class="col-type">VARCHAR(300)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">supplier_gstno</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">contact_no</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">email</span><span class="col-type">VARCHAR(100)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">city</span><span class="col-type">VARCHAR(100)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">state</span><span class="col-type">VARCHAR(100)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">payment_terms</span><span class="col-type">VARCHAR(50)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">bank_account</span><span class="col-type">VARCHAR(50)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">active_yn</span><span class="col-type">CHAR(1) = 'Y'</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">created_on</span><span class="col-type">TIMESTAMP</span></div>
+      </div>
+    </div>
+
+    <!-- users  (left, below supplier) -->
+    <div class="tbl theme-user" id="t_users" style="left:40px;top:430px;">
+      <div class="tbl-head"><span class="tbl-icon">👤</span><span class="tbl-name">users</span><span class="tbl-rows">Auth / Login</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">user_id</span><span class="col-type">SERIAL</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">username</span><span class="col-type">VARCHAR(50)</span><span class="col-null">NN</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">password_hash</span><span class="col-type">VARCHAR(200)</span><span class="col-null">NN</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">full_name</span><span class="col-type">VARCHAR(100)</span><span class="col-null">NN</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">email</span><span class="col-type">VARCHAR(100)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">user_type</span><span class="col-type">VARCHAR(20)</span><span class="col-null">NN</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">is_first_login</span><span class="col-type">BOOLEAN = true</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">is_active</span><span class="col-type">BOOLEAN = true</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">created_on</span><span class="col-type">TIMESTAMP</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">last_login</span><span class="col-type">TIMESTAMP</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">last_password_change</span><span class="col-type">TIMESTAMP</span></div>
+      </div>
+    </div>
+
+    <!-- ════ GRN HEADER ════ (centre) -->
+    <div class="tbl theme-header" id="t_grn_header" style="left:370px;top:40px;min-width:290px;">
+      <div class="tbl-head"><span class="tbl-icon">📋</span><span class="tbl-name">grn_header</span><span class="tbl-rows">Main GRN Record</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">docdate</span><span class="col-type">DATE</span><span class="col-null">NN</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">fin_year</span><span class="col-type">VARCHAR(10)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">trans_type</span><span class="col-type">VARCHAR(10) = 'GRN'</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">po_type</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">item_type</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row" style="background:rgba(39,174,96,0.08)"><span class="col-key fk">FK</span><span class="col-name">supplier_id</span><span class="col-type">VARCHAR(20)</span><span class="col-null">NN</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">supplier_name</span><span class="col-type">VARCHAR(200) ▸ denorm</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">supplier_type … city … state</span><span class="col-type">denorm fields</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">orgpo_no / amdpo_no</span><span class="col-type">VARCHAR(30)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">po_yn</span><span class="col-type">CHAR(1) = 'Y'</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">invoice_no / invoice_date</span><span class="col-type">VARCHAR / DATE</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">lr_no / lr_date</span><span class="col-type">VARCHAR / DATE</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">transport_type / vehno</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">hiredvehical_no / mrn_no</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">gst_mode</span><span class="col-type">VARCHAR(20) = 'CGST+SGST'</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">tax_type</span><span class="col-type">VARCHAR(20) = 'Exclusive'</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">total_qty</span><span class="col-type">NUMERIC(15,3)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">total_amount</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">total_cgst / total_sgst / total_igst</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">total_landed</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row" style="background:rgba(233,115,12,0.1)"><span class="col-key"></span><span class="col-name">status</span><span class="col-type">DRAFT|SUBMITTED|APPROVED|REJECTED|CANCELLED</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">created_by / created_on</span><span class="col-type">VARCHAR / TIMESTAMP</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">updated_on</span><span class="col-type">TIMESTAMP</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">submitted_by / submitted_on</span><span class="col-type">VARCHAR / TIMESTAMP</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">approved_by / approved_on</span><span class="col-type">VARCHAR / TIMESTAMP</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">rejected_by / rejected_on</span><span class="col-type">VARCHAR / TIMESTAMP</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">reject_reason</span><span class="col-type">VARCHAR(500)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">cancelled_by / cancelled_on</span><span class="col-type">VARCHAR / TIMESTAMP</span></div>
+      </div>
+    </div>
+
+    <!-- ════ LINE TABLES (right side) ════ -->
+
+    <!-- grn_items -->
+    <div class="tbl theme-line" id="t_grn_items" style="left:800px;top:40px;">
+      <div class="tbl-head"><span class="tbl-icon">📦</span><span class="tbl-name">grn_items</span><span class="tbl-rows">Tab 0</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">item_code</span><span class="col-type">VARCHAR(50)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">other_description</span><span class="col-type">VARCHAR(200)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">po_qty / bill_qty / qty</span><span class="col-type">NUMERIC(15,3)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">inv_uom</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">basic_rate</span><span class="col-type">NUMERIC(15,4)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">gross_amt</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">cgst_amt / sgst_amt / igst_amt</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">net_amount</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">remarks</span><span class="col-type">VARCHAR(300)</span></div>
+      </div>
+    </div>
+
+    <!-- grn_royalty -->
+    <div class="tbl theme-line" id="t_grn_royalty" style="left:800px;top:350px;">
+      <div class="tbl-head"><span class="tbl-icon">💎</span><span class="tbl-name">grn_royalty</span><span class="tbl-rows">Tab 1</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">royality_no</span><span class="col-type">VARCHAR(50)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">royality_date / royality_validto</span><span class="col-type">DATE</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">royality_qty</span><span class="col-type">NUMERIC(15,3)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">royal_uom</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">royality_check</span><span class="col-type">VARCHAR(20)</span></div>
+      </div>
+    </div>
+
+    <!-- grn_tyres -->
+    <div class="tbl theme-line" id="t_grn_tyres" style="left:800px;top:580px;">
+      <div class="tbl-head"><span class="tbl-icon">⚫</span><span class="tbl-name">grn_tyres</span><span class="tbl-rows">Tab 2</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">tyre_itemname</span><span class="col-type">VARCHAR(200)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">tyre_qty</span><span class="col-type">NUMERIC(15,3)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">tyre_no / tyre_type / tyre_size</span><span class="col-type">VARCHAR</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">tyre_make</span><span class="col-type">VARCHAR(100)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">tyre_amount</span><span class="col-type">NUMERIC(15,2)</span></div>
+      </div>
+    </div>
+
+    <!-- grn_work_orders -->
+    <div class="tbl theme-line" id="t_grn_work_orders" style="left:800px;top:790px;">
+      <div class="tbl-head"><span class="tbl-icon">🔧</span><span class="tbl-name">grn_work_orders</span><span class="tbl-rows">Tab 3</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">wo_no / wo_type / wo_finyear</span><span class="col-type">VARCHAR</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">workorder_type</span><span class="col-type">VARCHAR(30)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">wo_qty / wo_rate</span><span class="col-type">NUMERIC</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">wo_itemname / wo_desc</span><span class="col-type">VARCHAR</span></div>
+      </div>
+    </div>
+
+    <!-- grn_taxes -->
+    <div class="tbl theme-line" id="t_grn_taxes" style="left:1150px;top:40px;">
+      <div class="tbl-head"><span class="tbl-icon">📈</span><span class="tbl-name">grn_taxes</span><span class="tbl-rows">Tab 4</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">tax_id / tax_name</span><span class="col-type">VARCHAR</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">tax_val1 / tax_val2</span><span class="col-type">NUMERIC(15,4)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">actual_amount / tax_value</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">tax_flag / canchange_yn</span><span class="col-type">CHAR(1)</span></div>
+      </div>
+    </div>
+
+    <!-- grn_compartments -->
+    <div class="tbl theme-line" id="t_grn_compartments" style="left:1150px;top:285px;">
+      <div class="tbl-head"><span class="tbl-icon">🏭</span><span class="tbl-name">grn_compartments</span><span class="tbl-rows">Tab 5</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">compartment_no</span><span class="col-type">VARCHAR(50)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">invoice_density / actual_density</span><span class="col-type">NUMERIC(15,4)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">invoice_temperature / actual_temperature</span><span class="col-type">NUMERIC(10,2)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">sample_no / tax_value</span><span class="col-type">VARCHAR / NUMERIC</span></div>
+      </div>
+    </div>
+
+    <!-- grn_documents -->
+    <div class="tbl theme-line" id="t_grn_documents" style="left:1150px;top:530px;">
+      <div class="tbl-head"><span class="tbl-icon">📄</span><span class="tbl-name">grn_documents</span><span class="tbl-rows">Tab 6</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">doc_id / doc_name</span><span class="col-type">VARCHAR</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">doc_received</span><span class="col-type">BOOLEAN = false</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">docreceived_date</span><span class="col-type">DATE</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">axpfile_grdattach</span><span class="col-type">VARCHAR(200)</span></div>
+      </div>
+    </div>
+
+    <!-- grn_account_summary -->
+    <div class="tbl theme-line" id="t_grn_account_summary" style="left:1150px;top:760px;">
+      <div class="tbl-head"><span class="tbl-icon">📋</span><span class="tbl-name">grn_account_summary</span><span class="tbl-rows">Tab 7</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">accountname</span><span class="col-type">VARCHAR(200)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">billqty / bamount</span><span class="col-type">NUMERIC</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">cgst / sgst / igst / fcgst</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">freight / lamount / namount</span><span class="col-type">NUMERIC(15,2)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">totamt</span><span class="col-type">NUMERIC(15,2)</span></div>
+      </div>
+    </div>
+
+    <!-- grn_batteries -->
+    <div class="tbl theme-line" id="t_grn_batteries" style="left:1530px;top:40px;">
+      <div class="tbl-head"><span class="tbl-icon">🔋</span><span class="tbl-name">grn_batteries</span><span class="tbl-rows">Tab 8</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">bat_itemname</span><span class="col-type">VARCHAR(200)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">bat_make / bat_model</span><span class="col-type">VARCHAR(100)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">bat_capacity / bat_slno</span><span class="col-type">VARCHAR(50)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">bqty / bat_rate / bat_amount</span><span class="col-type">NUMERIC</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">bat_warranty</span><span class="col-type">VARCHAR(50)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">bat_warfrom / bat_warto</span><span class="col-type">DATE</span></div>
+      </div>
+    </div>
+
+    <!-- grn_exchange_batteries -->
+    <div class="tbl theme-line" id="t_grn_exchange_batteries" style="left:1530px;top:320px;">
+      <div class="tbl-head"><span class="tbl-icon">🔁</span><span class="tbl-name">grn_exchange_batteries</span><span class="tbl-rows">Tab 9</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key fk">FK</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) CASCADE</span></div>
+        <div class="col-row"><span class="col-key uk">UQ</span><span class="col-name">srno</span><span class="col-type">INTEGER (docno+srno)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">exbat_slno</span><span class="col-type">VARCHAR(50)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">exbat_status</span><span class="col-type">VARCHAR(30)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">exbat_warfrom / exbat_warto</span><span class="col-type">DATE</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">noof_plates / exnoof_plates</span><span class="col-type">NUMERIC(10,0)</span></div>
+      </div>
+    </div>
+
+    <!-- grn_approval_log -->
+    <div class="tbl theme-log" id="t_grn_approval_log" style="left:1530px;top:580px;">
+      <div class="tbl-head"><span class="tbl-icon">📝</span><span class="tbl-name">grn_approval_log</span><span class="tbl-rows">Audit Trail</span></div>
+      <div class="tbl-body">
+        <div class="col-row"><span class="col-key pk">PK</span><span class="col-name">id</span><span class="col-type">BIGSERIAL</span></div>
+        <div class="col-row"><span class="col-key" style="background:#e9730c22;color:#e9730c;font-size:9px;font-weight:800;padding:1px 5px;border-radius:3px;">IDX</span><span class="col-name">docno</span><span class="col-type">VARCHAR(20) [indexed]</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">action</span><span class="col-type">VARCHAR(20)</span><span class="col-null">NN</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">action_by</span><span class="col-type">VARCHAR(50)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">action_on</span><span class="col-type">TIMESTAMP = NOW()</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">remarks</span><span class="col-type">VARCHAR(500)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">from_status</span><span class="col-type">VARCHAR(20)</span></div>
+        <div class="col-row"><span class="col-key"></span><span class="col-name">to_status</span><span class="col-type">VARCHAR(20)</span></div>
+      </div>
+    </div>
+
+  </div><!-- end canvas -->
+</div><!-- end canvas-wrap -->
+
+<!-- INFO PANEL -->
+<div id="info-panel">
+  <h4>📊 Schema Summary</h4>
+  <div class="info-row"><span class="info-label">Total Tables</span><span class="info-val">14</span></div>
+  <div class="info-row"><span class="info-label">Master Tables</span><span class="info-val">2 (supplier_master, users)</span></div>
+  <div class="info-row"><span class="info-label">GRN Header</span><span class="info-val">1 (grn_header)</span></div>
+  <div class="info-row"><span class="info-label">GRN Line Tables</span><span class="info-val">10 (grn_items … exchange_batteries)</span></div>
+  <div class="info-row"><span class="info-label">Log / Audit</span><span class="info-val">1 (grn_approval_log)</span></div>
+  <div class="info-row"><span class="info-label">FK Relationships</span><span class="info-val">10 (all ON DELETE CASCADE)</span></div>
+  <div class="info-row"><span class="info-label">Database</span><span class="info-val">PostgreSQL 18 · erpdb</span></div>
+  <div class="info-row"><span class="info-label">DB User</span><span class="info-val">erp_user</span></div>
+</div>
+
+<script>
+// Draw FK relationship lines on the SVG
+const svg = document.getElementById('svg-layer');
+
+// Relationships: [fromTableId, toTableId, label]
+const relations = [
+  // supplier_master → grn_header (supplier_id FK)
+  ['t_supplier_master', 't_grn_header', 'supplier_id'],
+  // grn_header → all line tables (docno FK, CASCADE)
+  ['t_grn_header', 't_grn_items',           'docno →'],
+  ['t_grn_header', 't_grn_royalty',         'docno →'],
+  ['t_grn_header', 't_grn_tyres',           'docno →'],
+  ['t_grn_header', 't_grn_work_orders',     'docno →'],
+  ['t_grn_header', 't_grn_taxes',           'docno →'],
+  ['t_grn_header', 't_grn_compartments',    'docno →'],
+  ['t_grn_header', 't_grn_documents',       'docno →'],
+  ['t_grn_header', 't_grn_account_summary', 'docno →'],
+  ['t_grn_header', 't_grn_batteries',       'docno →'],
+  ['t_grn_header', 't_grn_exchange_batteries','docno →'],
+];
+
+function getCenter(el) {
+  return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight / 2 };
+}
+function getRightEdge(el) {
+  return { x: el.offsetLeft + el.offsetWidth, y: el.offsetTop + el.offsetHeight / 2 };
+}
+function getLeftEdge(el) {
+  return { x: el.offsetLeft, y: el.offsetTop + el.offsetHeight / 2 };
+}
+function getBottomEdge(el) {
+  return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + el.offsetHeight };
+}
+function getTopEdge(el) {
+  return { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop };
+}
+
+function drawLines() {
+  svg.innerHTML = '';
+  // Defs
+  const defs = document.createElementNS('http://www.w3.org/2000/svg','defs');
+  defs.innerHTML = `
+    <marker id="arr-fk" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#0070f2" opacity="0.8"/>
+    </marker>
+    <marker id="arr-sup" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L8,3 z" fill="#27ae60" opacity="0.8"/>
+    </marker>
+  `;
+  svg.appendChild(defs);
+
+  relations.forEach(([fromId, toId, label], i) => {
+    const from = document.getElementById(fromId);
+    const to   = document.getElementById(toId);
+    if (!from || !to) return;
+
+    const isSupplier = fromId === 't_supplier_master';
+    const color = isSupplier ? '#27ae60' : '#0070f2';
+    const marker = isSupplier ? 'arr-sup' : 'arr-fk';
+    const opacity = isSupplier ? '0.7' : '0.5';
+
+    // Determine best edge connection
+    let x1, y1, x2, y2;
+    const fromRight = getRightEdge(from);
+    const fromBottom = getBottomEdge(from);
+    const toLeft = getLeftEdge(to);
+    const toTop = getTopEdge(to);
+
+    if (isSupplier) {
+      // supplier_master is to the left of grn_header
+      x1 = fromRight.x; y1 = fromRight.y;
+      x2 = toLeft.x;    y2 = toLeft.y + 30;
+    } else {
+      // grn_header to line tables (right side)
+      x1 = from.offsetLeft + from.offsetWidth;
+      y1 = to.offsetTop + 28; // connect to FK row
+      x2 = to.offsetLeft;
+      y2 = to.offsetTop + 28;
+    }
+
+    // Bezier curve
+    const cx1 = x1 + Math.abs(x2-x1)*0.5;
+    const cy1 = y1;
+    const cx2 = x2 - Math.abs(x2-x1)*0.4;
+    const cy2 = y2;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d', `M${x1},${y1} C${cx1},${cy1} ${cx2},${cy2} ${x2},${y2}`);
+    path.setAttribute('stroke', color);
+    path.setAttribute('stroke-width', isSupplier ? '2' : '1.5');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke-opacity', opacity);
+    path.setAttribute('stroke-dasharray', isSupplier ? 'none' : '4,3');
+    path.setAttribute('marker-end', `url(#${marker})`);
+    svg.appendChild(path);
+
+    // Label
+    const midX = (x1+x2)/2;
+    const midY = (y1+y2)/2 - 4;
+    const txt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    txt.setAttribute('x', midX);
+    txt.setAttribute('y', midY);
+    txt.setAttribute('text-anchor','middle');
+    txt.setAttribute('class','fk-label');
+    txt.setAttribute('fill', color);
+    txt.textContent = label;
+    svg.appendChild(txt);
+  });
+}
+
+// Draw after layout is complete
+window.addEventListener('load', () => { setTimeout(drawLines, 100); });
+window.addEventListener('resize', drawLines);
+</script>
+</body>
+</html>

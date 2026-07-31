@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MPI ERP — Login</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0d1b2a 0%, #1a3353 60%, #0d1b2a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle background decoration */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -120px;
+      left: -120px;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(0,112,242,0.10) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -100px;
+      right: -100px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(200,168,75,0.09) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow:
+        0 20px 60px rgba(0,0,0,0.45),
+        0 4px 16px rgba(0,112,242,0.10),
+        0 0 0 1px rgba(255,255,255,0.06);
+      padding: 44px 40px 36px;
+      width: 100%;
+    }
+
+    /* ---- Logo / Header ---- */
+    .logo-area {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 12px;
+    }
+
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, #0070f2, #0058c0);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,112,242,0.38);
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .logo-icon svg {
+      width: 26px;
+      height: 26px;
+      fill: #ffffff;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1;
+    }
+
+    .logo-main {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: #0d1b2a;
+    }
+
+    .logo-main span {
+      color: #0070f2;
+    }
+
+    .logo-main em {
+      font-style: normal;
+      color: #c8a84b;
+    }
+
+    .logo-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #7a8ea8;
+      margin-top: 3px;
+    }
+
+    .gold-rule {
+      display: block;
+      width: 48px;
+      height: 2.5px;
+      background: linear-gradient(90deg, #c8a84b, #e8c870, #c8a84b);
+      border-radius: 2px;
+      margin: 10px auto 0;
+    }
+
+    .card-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a3353;
+      letter-spacing: 0.2px;
+      margin-bottom: 28px;
+    }
+
+    /* ---- Form Elements ---- */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4a5568;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ab0c8;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      height: 44px;
+      padding: 0 44px 0 40px;
+      border: 1.5px solid #d4dce8;
+      border-radius: 8px;
+      font-size: 14.5px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #1a2a3a;
+      background: #f8fafc;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none;
+    }
+
+    input[type="text"]::placeholder,
+    input[type="password"]::placeholder {
+      color: #b0bec5;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: #0070f2;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(0,112,242,0.12);
+    }
+
+    input[type="text"].input-error,
+    input[type="password"].input-error {
+      border-color: #e53e3e;
+      box-shadow: 0 0 0 3px rgba(229,62,62,0.10);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #9ab0c8;
+      display: flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+    }
+
+    .toggle-pw:hover {
+      color: #0070f2;
+    }
+
+    .toggle-pw svg {
+      width: 17px;
+      height: 17px;
+      fill: currentColor;
+    }
+
+    /* ---- Buttons ---- */
+    .btn-primary {
+      width: 100%;
+      height: 46px;
+      background: linear-gradient(135deg, #0070f2 0%, #0058c0 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 24px;
+      box-shadow: 0 4px 14px rgba(0,112,242,0.35);
+      transition: background 0.2s, box-shadow 0.2s, transform 0.1s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1a80ff 0%, #006ae0 100%);
+      box-shadow: 0 6px 20px rgba(0,112,242,0.42);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 0 2px 8px rgba(0,112,242,0.28);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ---- Error / Info Messages ---- */
+    .msg-error {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      border-radius: 7px;
+      padding: 10px 13px;
+      margin-top: 14px;
+      font-size: 13px;
+      color: #c53030;
+      line-height: 1.45;
+    }
+
+    .msg-error.visible {
+      display: flex;
+    }
+
+    .msg-error svg {
+      width: 15px;
+      height: 15px;
+      fill: #e53e3e;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .msg-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: #ebf8ff;
+      border: 1px solid #bee3f8;
+      border-radius: 7px;
+      padding: 10px 13px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #2b6cb0;
+      line-height: 1.45;
+    }
+
+    .msg-info svg {
+      width: 15px;
+      height: 15px;
+      fill: #3182ce;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ---- Panels ---- */
+    #panel-login,
+    #panel-change-pw {
+      transition: opacity 0.25s;
+    }
+
+    #panel-change-pw {
+      display: none;
+    }
+
+    /* ---- Divider ---- */
+    .section-label {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #aab8cc;
+      margin-bottom: 20px;
+    }
+
+    /* ---- Footer ---- */
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.38);
+      letter-spacing: 0.3px;
+    }
+
+    .footer .version {
+      display: inline-block;
+      margin-top: 5px;
+      background: rgba(200,168,75,0.18);
+      color: #c8a84b;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      border-radius: 20px;
+      padding: 2px 9px;
+      border: 1px solid rgba(200,168,75,0.3);
+    }
+
+    /* ---- Validation hint ---- */
+    .hint {
+      font-size: 11.5px;
+      color: #9ab0c8;
+      margin-top: 5px;
+      padding-left: 2px;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 460px) {
+      .card {
+        padding: 36px 24px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card-wrapper">
+    <div class="card">
+
+      <!-- Logo -->
+      <div class="logo-area">
+        <div class="logo-badge">
+          <div class="logo-icon">
+            <!-- Simple layered-blocks icon representing ERP/GRN -->
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+            </svg>
+          </div>
+          <div class="logo-text">
+            <span class="logo-main"><span>MP</span><em>I</em> ERP</span>
+            <span class="logo-sub">GRN Entry System</span>
+          </div>
+        </div>
+        <span class="gold-rule"></span>
+      </div>
+
+      <!-- LOGIN PANEL -->
+      <div id="panel-login">
+        <p class="section-label">Sign in to your account</p>
+
+        <div class="form-group">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+              </svg>
+            </span>
+            <input type="text" id="username" placeholder="Enter your username" autocomplete="username" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+              </svg>
+            </span>
+            <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" />
+            <button class="toggle-pw" type="button" id="toggle-pw-login" aria-label="Show/hide password" tabindex="-1">
+              <!-- Eye icon (show) -->
+              <svg id="eye-show-login" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+              </svg>
+              <!-- Eye-off icon (hide) -->
+              <svg id="eye-hide-login" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+                <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="msg-error" id="login-error">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          <span id="login-error-text">Invalid username or password.</span>
+        </div>
+
+        <button class="btn-primary" id="btn-login" type="button">
+          <span id="btn-login-text">Sign In</span>
+        </button>
+      </div><!-- /panel-login -->
+
+      <!-- CHANGE PASSWORD PANEL -->
+      <div id="panel-change-pw">
+        <div class="msg-info">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+          </svg>
+          <span>Welcome! You must change your password before continuing.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="new-password">New Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+              </svg>
+            </span>
+            <input type="password" id="new-password" placeholder="Minimum 6 characters" autocomplete="new-password" />
+            <button class="toggle-pw" type="button" id="toggle-pw-new" aria-label="Show/hide new password" tabindex="-1">
+              <svg id="eye-show-new" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+              </svg>
+              <svg id="eye-hide-new" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+                <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>
+              </svg>
+            </button>
+          </div>
+          <div class="hint">At least 6 characters</div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirm-password">Confirm Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+              </svg>
+            </span>
+            <input type="password" id="confirm-password" placeholder="Re-enter new password" autocomplete="new-password" />
+            <button class="toggle-pw" type="button" id="toggle-pw-confirm" aria-label="Show/hide confirm password" tabindex="-1">
+              <svg id="eye-show-confirm" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+              </svg>
+              <svg id="eye-hide-confirm" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="display:none;">
+                <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="msg-error" id="changepw-error">
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          <span id="changepw-error-text">Passwords do not match.</span>
+        </div>
+
+        <button class="btn-primary" id="btn-change-pw" type="button">
+          <span id="btn-changepw-text">Set New Password</span>
+        </button>
+      </div><!-- /panel-change-pw -->
+
+    </div><!-- /card -->
+
+    <div class="footer">
+      <div>&copy; 2026 MPI ERP System. All rights reserved.</div>
+      <span class="version">v2.0</span>
+    </div>
+  </div><!-- /card-wrapper -->
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---- Constants ---- */
+      const API_BASE    = 'http://localhost:3000/api';
+      const SESSION_KEY = 'grn_session';
+
+      /* ---- DOM refs ---- */
+      const panelLogin    = document.getElementById('panel-login');
+      const panelChangePw = document.getElementById('panel-change-pw');
+
+      const usernameInput  = document.getElementById('username');
+      const passwordInput  = document.getElementById('password');
+      const btnLogin       = document.getElementById('btn-login');
+      const btnLoginText   = document.getElementById('btn-login-text');
+      const loginError     = document.getElementById('login-error');
+      const loginErrorText = document.getElementById('login-error-text');
+
+      const newPwInput      = document.getElementById('new-password');
+      const confirmPwInput  = document.getElementById('confirm-password');
+      const btnChangePw     = document.getElementById('btn-change-pw');
+      const btnChangePwText = document.getElementById('btn-changepw-text');
+      const changePwError   = document.getElementById('changepw-error');
+      const changePwErrText = document.getElementById('changepw-error-text');
+
+      /* ---- Helpers ---- */
+      function setSpinner(btn, textEl, loading, defaultText) {
+        if (loading) {
+          textEl.style.display = 'none';
+          if (!btn.querySelector('.spinner')) {
+            const sp = document.createElement('span');
+            sp.className = 'spinner';
+            btn.insertBefore(sp, btn.firstChild);
+          }
+          btn.disabled = true;
+        } else {
+          const sp = btn.querySelector('.spinner');
+          if (sp) sp.remove();
+          textEl.style.display = '';
+          textEl.textContent = defaultText;
+          btn.disabled = false;
+        }
+      }
+
+      function showError(el, textEl, msg) {
+        textEl.textContent = msg;
+        el.classList.add('visible');
+      }
+
+      function hideError(el) {
+        el.classList.remove('visible');
+      }
+
+      function clearInputError(inp) {
+        inp.classList.remove('input-error');
+      }
+
+      function markInputError(inp) {
+        inp.classList.add('input-error');
+      }
+
+      function getSession() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function storeSession(data) {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          token:     data.token,
+          username:  data.username,
+          full_name: data.full_name,
+          user_type: data.user_type
+        }));
+      }
+
+      function redirectHome() {
+        window.location.href = 'home.html';
+      }
+
+      /* ---- Password show/hide toggles ---- */
+      function makeToggle(btnId, inputEl, showIconId, hideIconId) {
+        const btn      = document.getElementById(btnId);
+        const iconShow = document.getElementById(showIconId);
+        const iconHide = document.getElementById(hideIconId);
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          const isHidden = inputEl.type === 'password';
+          inputEl.type   = isHidden ? 'text' : 'password';
+          iconShow.style.display = isHidden ? 'none' : '';
+          iconHide.style.display = isHidden ? ''     : 'none';
+        });
+      }
+
+      makeToggle('toggle-pw-login',   passwordInput,   'eye-show-login',   'eye-hide-login');
+      makeToggle('toggle-pw-new',     newPwInput,      'eye-show-new',     'eye-hide-new');
+      makeToggle('toggle-pw-confirm', confirmPwInput,  'eye-show-confirm', 'eye-hide-confirm');
+
+      /* ---- Clear errors on input ---- */
+      usernameInput.addEventListener('input',  function () { hideError(loginError);    clearInputError(usernameInput); });
+      passwordInput.addEventListener('input',  function () { hideError(loginError);    clearInputError(passwordInput); });
+      newPwInput.addEventListener('input',     function () { hideError(changePwError); clearInputError(newPwInput);    });
+      confirmPwInput.addEventListener('input', function () { hideError(changePwError); clearInputError(confirmPwInput); });
+
+      /* ---- Session check on load ---- */
+      async function checkExistingSession() {
+        const session = getSession();
+        if (!session || !session.token) return;
+
+        try {
+          const resp = await fetch(API_BASE + '/auth/me', {
+            method: 'GET',
+            headers: { 'X-Session-Token': session.token }
+          });
+          if (resp.ok) {
+            redirectHome();
+          } else {
+            sessionStorage.removeItem(SESSION_KEY);
+          }
+        } catch (e) {
+          // Network error — let user log in
+          sessionStorage.removeItem(SESSION_KEY);
+        }
+      }
+
+      /* ---- Login ---- */
+      async function doLogin() {
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        hideError(loginError);
+        clearInputError(usernameInput);
+        clearInputError(passwordInput);
+
+        if (!username) {
+          markInputError(usernameInput);
+          showError(loginError, loginErrorText, 'Username is required.');
+          usernameInput.focus();
+          return;
+        }
+        if (!password) {
+          markInputError(passwordInput);
+          showError(loginError, loginErrorText, 'Password is required.');
+          passwordInput.focus();
+          return;
+        }
+
+        setSpinner(btnLogin, btnLoginText, true, 'Sign In');
+
+        try {
+          const resp = await fetch(API_BASE + '/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+
+          const data = await resp.json().catch(function () { return {}; });
+
+          if (!resp.ok) {
+            const msg = (data && data.message) ? data.message : 'Invalid username or password.';
+            markInputError(usernameInput);
+            markInputError(passwordInput);
+            showError(loginError, loginErrorText, msg);
+            passwordInput.value = '';
+            passwordInput.focus();
+            return;
+          }
+
+          // Store session
+          storeSession(data);
+
+          if (data.is_first_login === true) {
+            // Show change-password panel
+            panelLogin.style.display    = 'none';
+            panelChangePw.style.display = 'block';
+            newPwInput.focus();
+          } else {
+            redirectHome();
+          }
+
+        } catch (err) {
+          showError(loginError, loginErrorText, 'Unable to connect to the server. Please try again.');
+        } finally {
+          setSpinner(btnLogin, btnLoginText, false, 'Sign In');
+        }
+      }
+
+      /* ---- Change Password ---- */
+      async function doChangePassword() {
+        const newPw  = newPwInput.value;
+        const confPw = confirmPwInput.value;
+
+        hideError(changePwError);
+        clearInputError(newPwInput);
+        clearInputError(confirmPwInput);
+
+        if (newPw.length < 6) {
+          markInputError(newPwInput);
+          showError(changePwError, changePwErrText, 'Password must be at least 6 characters.');
+          newPwInput.focus();
+          return;
+        }
+
+        if (newPw !== confPw) {
+          markInputError(confirmPwInput);
+          showError(changePwError, changePwErrText, 'Passwords do not match. Please re-enter.');
+          confirmPwInput.value = '';
+          confirmPwInput.focus();
+          return;
+        }
+
+        const session = getSession();
+        if (!session || !session.token) {
+          showError(changePwError, changePwErrText, 'Session expired. Please log in again.');
+          return;
+        }
+
+        setSpinner(btnChangePw, btnChangePwText, true, 'Set New Password');
+
+        try {
+          const resp = await fetch(API_BASE + '/auth/change-password', {
+            method: 'POST',
+            headers: {
+              'Content-Type':   'application/json',
+              'X-Session-Token': session.token
+            },
+            body: JSON.stringify({ new_password: newPw })
+          });
+
+          const data = await resp.json().catch(function () { return {}; });
+
+          if (!resp.ok) {
+            const msg = (data && data.message) ? data.message : 'Failed to change password. Please try again.';
+            showError(changePwError, changePwErrText, msg);
+            return;
+          }
+
+          redirectHome();
+
+        } catch (err) {
+          showError(changePwError, changePwErrText, 'Unable to connect to the server. Please try again.');
+        } finally {
+          setSpinner(btnChangePw, btnChangePwText, false, 'Set New Password');
+        }
+      }
+
+      /* ---- Button click handlers ---- */
+      btnLogin.addEventListener('click', doLogin);
+      btnChangePw.addEventListener('click', doChangePassword);
+
+      /* ---- Keyboard: Enter submits active form ---- */
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter') return;
+
+        // Ignore if focus is on toggle buttons
+        if (document.activeElement && document.activeElement.classList.contains('toggle-pw')) return;
+
+        if (panelChangePw.style.display === 'block') {
+          if (!btnChangePw.disabled) doChangePassword();
+        } else {
+          if (!btnLogin.disabled) doLogin();
+        }
+      });
+
+      /* ---- Init: check session ---- */
+      checkExistingSession();
+
+    })();
+  </script>
+</body>
+</html>

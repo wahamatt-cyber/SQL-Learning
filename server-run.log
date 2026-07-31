@@ -1,0 +1,7 @@
+
+GRN ERP Backend running on port 3000
+Health : http://localhost:3000/api/health
+DB     : erpdb@localhost:5432
+Default users created: newuser/12345 (maker), manager/12345 (approver)
+Ready.
+

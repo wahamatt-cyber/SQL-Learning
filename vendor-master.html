@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vendor Master | MPI ERP</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #1a2744;
+    --navy-hover: #223060;
+    --primary: #0a6ed1;
+    --primary-hover: #085aad;
+    --primary-light: #e8f1fb;
+    --success: #107e3e;
+    --success-bg: #e8f5ee;
+    --danger: #bb0000;
+    --danger-bg: #fce8e8;
+    --grey: #6a6d70;
+    --grey-bg: #f2f4f7;
+    --grey-badge-bg: #e0e0e0;
+    --grey-badge-text: #555;
+    --border: #d9d9d9;
+    --row-alt: #f7f9fc;
+    --row-hover: #eef4fb;
+    --text: #32363a;
+    --text-light: #6a6d70;
+    --white: #ffffff;
+    --shell-height: 48px;
+    --panel-width: 420px;
+    --shadow: 0 2px 8px rgba(0,0,0,0.12);
+    --shadow-panel: -4px 0 20px rgba(0,0,0,0.15);
+    --radius: 4px;
+    --font: 'Segoe UI', Arial, sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    font-size: 14px;
+    color: var(--text);
+    background: #f0f2f5;
+    min-height: 100vh;
+  }
+
+  /* ── SHELL BAR ── */
+  .shell-bar {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    height: var(--shell-height);
+    background: var(--navy);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .shell-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+  }
+  .shell-logo-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--primary);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .shell-logo-icon svg { width: 16px; height: 16px; fill: #fff; }
+  .shell-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+  }
+  .shell-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255,255,255,0.2);
+    margin: 0 4px;
+  }
+  .shell-spacer { flex: 1; }
+  .shell-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.3);
+    user-select: none;
+  }
+  .shell-user-name {
+    color: rgba(255,255,255,0.85);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .shell-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: var(--radius);
+    color: rgba(255,255,255,0.9);
+    cursor: pointer;
+    font-size: 12px;
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s;
+  }
+  .shell-btn:hover { background: rgba(255,255,255,0.12); }
+
+  /* ── BREADCRUMB ── */
+  .breadcrumb-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-light);
+  }
+  .breadcrumb-bar a {
+    color: var(--primary);
+    text-decoration: none;
+  }
+  .breadcrumb-bar a:hover { text-decoration: underline; }
+  .breadcrumb-sep { color: #bbb; }
+  .breadcrumb-current { color: var(--text); font-weight: 500; }
+
+  /* ── MAIN CONTENT ── */
+  .main-content {
+    padding: 20px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  /* ── TOOLBAR CARD ── */
+  .toolbar-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    box-shadow: var(--shadow);
+  }
+  .toolbar-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    border-left: 3px solid var(--primary);
+    padding-left: 10px;
+    white-space: nowrap;
+  }
+  .toolbar-spacer { flex: 1; min-width: 20px; }
+  .search-wrap {
+    position: relative;
+    flex: 0 1 280px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    fill: var(--grey);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%;
+    padding: 7px 10px 7px 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    outline: none;
+    background: var(--grey-bg);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .search-input:focus {
+    border-color: var(--primary);
+    background: var(--white);
+  }
+
+  .filter-select {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    background: var(--grey-bg);
+    cursor: pointer;
+    outline: none;
+    color: var(--text);
+  }
+  .filter-select:focus { border-color: var(--primary); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .btn svg { width: 14px; height: 14px; }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--primary);
+    border-color: var(--primary);
+  }
+  .btn-ghost:hover { background: var(--primary-light); }
+  .btn-ghost-neutral {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .btn-ghost-neutral:hover { background: var(--grey-bg); }
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+    border-color: var(--danger);
+  }
+  .btn-danger:hover { background: #990000; }
+
+  /* ── TABLE CARD ── */
+  .table-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .table-meta {
+    padding: 10px 16px;
+    font-size: 12px;
+    color: var(--text-light);
+    border-bottom: 1px solid var(--border);
+    background: var(--grey-bg);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: #e8ecf2;
+    color: var(--navy);
+    font-weight: 600;
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 2px solid #c8d0df;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  thead th:first-child { width: 44px; text-align: center; }
+  tbody tr {
+    border-bottom: 1px solid #eef0f3;
+    transition: background 0.1s;
+  }
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  tbody tr:hover { background: var(--row-hover); }
+  tbody td {
+    padding: 9px 12px;
+    vertical-align: middle;
+  }
+  tbody td:first-child { text-align: center; color: var(--text-light); font-size: 12px; }
+  .td-id { font-weight: 600; color: var(--navy); font-family: monospace; font-size: 13px; }
+  .td-name { font-weight: 500; }
+  .td-gst { font-family: monospace; font-size: 12px; color: var(--text-light); }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+  }
+  .badge-active {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+  .badge-active .badge-dot { background: var(--success); }
+  .badge-inactive {
+    background: var(--grey-badge-bg);
+    color: var(--grey-badge-text);
+  }
+  .badge-inactive .badge-dot { background: #aaa; }
+
+  /* ── ACTION BUTTONS ── */
+  .action-wrap { display: flex; gap: 4px; align-items: center; }
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, border-color 0.15s;
+    color: var(--text-light);
+  }
+  .icon-btn svg { width: 15px; height: 15px; fill: currentColor; }
+  .icon-btn:hover { background: var(--grey-bg); border-color: #aaa; color: var(--text); }
+  .icon-btn.edit:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+  .icon-btn.toggle-active { color: var(--success); }
+  .icon-btn.toggle-active:hover { background: var(--success-bg); border-color: var(--success); }
+  .icon-btn.toggle-inactive { color: var(--grey); }
+  .icon-btn.toggle-inactive:hover { background: #f5f5f5; border-color: #aaa; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-light);
+  }
+  .empty-state svg { width: 48px; height: 48px; fill: #ccc; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; margin-bottom: 4px; }
+  .empty-state small { font-size: 12px; }
+
+  /* ── SLIDE PANEL ── */
+  .panel-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 300;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .panel-overlay.open { display: block; }
+  .panel-overlay.visible { opacity: 1; }
+
+  .slide-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: var(--panel-width);
+    background: var(--white);
+    box-shadow: var(--shadow-panel);
+    z-index: 301;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.28s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .slide-panel.open { transform: translateX(0); }
+
+  .panel-header {
+    background: var(--navy);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .panel-header-title {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .panel-header-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 2px;
+  }
+  .panel-close {
+    width: 28px;
+    height: 28px;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: var(--radius);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    line-height: 1;
+    transition: background 0.15s;
+  }
+  .panel-close:hover { background: rgba(255,255,255,0.2); }
+
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px;
+  }
+
+  /* ── FORM SECTION ── */
+  .form-section {
+    margin-bottom: 18px;
+  }
+  .form-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    border-bottom: 1px solid var(--primary-light);
+    padding-bottom: 5px;
+    margin-bottom: 12px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .form-row.single { grid-template-columns: 1fr; }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .form-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .form-label .required { color: var(--danger); margin-left: 2px; }
+  .form-control {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    width: 100%;
+  }
+  .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(10,110,209,0.12);
+  }
+  .form-control:disabled, .form-control[readonly] {
+    background: var(--grey-bg);
+    color: var(--text-light);
+    cursor: not-allowed;
+  }
+  .form-control.error { border-color: var(--danger); }
+  textarea.form-control { resize: vertical; min-height: 56px; }
+  select.form-control { cursor: pointer; }
+  .field-error {
+    font-size: 11px;
+    color: var(--danger);
+    margin-top: 2px;
+    display: none;
+  }
+  .field-error.show { display: block; }
+
+  .panel-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--grey-bg);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* ── TOAST ── */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: var(--navy);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.2s, transform 0.2s;
+    max-width: 320px;
+    pointer-events: auto;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { background: var(--success); }
+  .toast.error { background: var(--danger); }
+  .toast svg { width: 16px; height: 16px; fill: #fff; flex-shrink: 0; }
+
+  /* ── CONFIRM DIALOG ── */
+  .confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 400;
+    align-items: center;
+    justify-content: center;
+  }
+  .confirm-overlay.open { display: flex; }
+  .confirm-box {
+    background: var(--white);
+    border-radius: 6px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    padding: 24px;
+    max-width: 360px;
+    width: 90%;
+  }
+  .confirm-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .confirm-msg {
+    font-size: 13px;
+    color: var(--text-light);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  /* ── LOADING ── */
+  .loading-row td {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-light);
+  }
+  .spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .slide-panel { width: 100%; }
+    .toolbar-card { flex-wrap: wrap; }
+    .toolbar-spacer { display: none; }
+    .main-content { padding: 12px; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SHELL BAR -->
+<header class="shell-bar">
+  <a href="home.html" class="shell-logo">
+    <div class="shell-logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+    </div>
+    <span class="shell-title">MPI ERP</span>
+  </a>
+  <div class="shell-divider"></div>
+  <span class="shell-title" style="font-weight:400;opacity:0.85;">Vendor Master</span>
+  <div class="shell-spacer"></div>
+  <span class="shell-user-name" id="shellUserName"></span>
+  <div class="shell-avatar" id="shellAvatar" title="User">U</div>
+  <button class="shell-btn" onclick="doLogout()">
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+    Logout
+  </button>
+</header>
+
+<!-- BREADCRUMB -->
+<nav class="breadcrumb-bar">
+  <a href="home.html">Home</a>
+  <span class="breadcrumb-sep">›</span>
+  <span class="breadcrumb-current">Vendor Master</span>
+</nav>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- TOOLBAR -->
+  <div class="toolbar-card">
+    <div class="toolbar-title">Vendor Master</div>
+    <div class="toolbar-spacer"></div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+      <input class="search-input" id="searchInput" type="text" placeholder="Search by name, ID, city, GST…" oninput="applyFilter()" />
+    </div>
+    <select class="filter-select" id="statusFilter" onchange="applyFilter()">
+      <option value="all">All Vendors</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+    <button class="btn btn-primary" onclick="openPanel(null)">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+      New Vendor
+    </button>
+    <button class="btn btn-ghost-neutral" onclick="window.location.href='home.html'">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </button>
+  </div>
+
+  <!-- TABLE CARD -->
+  <div class="table-card">
+    <div class="table-meta" id="tableMeta">Loading vendors…</div>
+    <div class="table-wrap">
+      <table id="vendorTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Vendor ID</th>
+            <th>Vendor Name</th>
+            <th>Type</th>
+            <th>City</th>
+            <th>State</th>
+            <th>GST No</th>
+            <th>Contact</th>
+            <th>Payment Terms</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="vendorTbody">
+          <tr class="loading-row">
+            <td colspan="11"><span class="spinner"></span>Loading vendors…</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- SLIDE PANEL OVERLAY -->
+<div class="panel-overlay" id="panelOverlay" onclick="closePanel()"></div>
+
+<!-- SLIDE PANEL -->
+<div class="slide-panel" id="slidePanel">
+  <div class="panel-header">
+    <div>
+      <div class="panel-header-title" id="panelTitle">New Vendor</div>
+      <div class="panel-header-sub" id="panelSub">Fill in the details below</div>
+    </div>
+    <button class="panel-close" onclick="closePanel()" title="Close">&times;</button>
+  </div>
+
+  <div class="panel-body">
+    <form id="vendorForm" onsubmit="return false;">
+
+      <!-- BASIC INFO -->
+      <div class="form-section">
+        <div class="form-section-title">Basic Information</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Vendor ID <span class="required">*</span></label>
+            <input class="form-control" id="fVendorId" type="text" placeholder="e.g. V001" />
+            <span class="field-error" id="errVendorId">Vendor ID is required.</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select class="form-control" id="fType">
+              <option value="">— Select —</option>
+              <option value="Registered">Registered</option>
+              <option value="Unregistered">Unregistered</option>
+              <option value="Composition">Composition</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label class="form-label">Vendor Name <span class="required">*</span></label>
+            <input class="form-control" id="fVendorName" type="text" placeholder="Full vendor name" />
+            <span class="field-error" id="errVendorName">Vendor Name is required.</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Group</label>
+            <select class="form-control" id="fGroup">
+              <option value="">— Select —</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">GST No</label>
+            <input class="form-control" id="fGst" type="text" placeholder="15-char GST number" maxlength="15" style="text-transform:uppercase;" />
+            <span class="field-error" id="errGst">Invalid GST format (15 chars).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADDRESS -->
+      <div class="form-section">
+        <div class="form-section-title">Address</div>
+        <div class="form-row single">
+          <div class="form-group">
+            <label class="form-label">Address</label>
+            <textarea class="form-control" id="fAddress" rows="2" placeholder="Street / Area / Building"></textarea>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">City</label>
+            <input class="form-control" id="fCity" type="text" placeholder="City" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">State</label>
+            <select class="form-control" id="fState">
+              <option value="">— Select State —</option>
+              <option>Andhra Pradesh</option>
+              <option>Arunachal Pradesh</option>
+              <option>Assam</option>
+              <option>Bihar</option>
+              <option>Chhattisgarh</option>
+              <option>Goa</option>
+              <option>Gujarat</option>
+              <option>Haryana</option>
+              <option>Himachal Pradesh</option>
+              <option>Jharkhand</option>
+              <option>Karnataka</option>
+              <option>Kerala</option>
+              <option>Madhya Pradesh</option>
+              <option>Maharashtra</option>
+              <option>Manipur</option>
+              <option>Meghalaya</option>
+              <option>Mizoram</option>
+              <option>Nagaland</option>
+              <option>Odisha</option>
+              <option>Punjab</option>
+              <option>Rajasthan</option>
+              <option>Sikkim</option>
+              <option>Tamil Nadu</option>
+              <option>Telangana</option>
+              <option>Tripura</option>
+              <option>Uttar Pradesh</option>
+              <option>Uttarakhand</option>
+              <option>West Bengal</option>
+              <option>Delhi</option>
+              <option>Jammu &amp; Kashmir</option>
+              <option>Ladakh</option>
+              <option>Chandigarh</option>
+              <option>Puducherry</option>
+              <option>Andaman and Nicobar Islands</option>
+              <option>Lakshadweep</option>
+              <option>Dadra and Nagar Haveli and Daman and Diu</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTACT & PAYMENT -->
+      <div class="form-section">
+        <div class="form-section-title">Contact &amp; Payment</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Contact No</label>
+            <input class="form-control" id="fContact" type="text" placeholder="+91 XXXXX XXXXX" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-control" id="fEmail" type="email" placeholder="vendor@example.com" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Payment Terms</label>
+            <select class="form-control" id="fPaymentTerms">
+              <option value="">— Select —</option>
+              <option value="Immediate">Immediate</option>
+              <option value="15 Days">15 Days</option>
+              <option value="30 Days">30 Days</option>
+              <option value="45 Days">45 Days</option>
+              <option value="60 Days">60 Days</option>
+              <option value="90 Days">90 Days</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bank Account</label>
+            <input class="form-control" id="fBankAccount" type="text" placeholder="Account number" />
+          </div>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <div class="panel-footer">
+    <button class="btn btn-ghost-neutral" onclick="closePanel()">Cancel</button>
+    <button class="btn btn-primary" id="saveBtn" onclick="saveVendor()">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+      Save
+    </button>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-title" id="confirmTitle">Confirm Action</div>
+    <div class="confirm-msg" id="confirmMsg">Are you sure?</div>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost-neutral" onclick="closeConfirm()">Cancel</button>
+      <button class="btn btn-danger" id="confirmOkBtn" onclick="confirmOk()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+  'use strict';
+
+  const API_BASE = 'http://localhost:3000/api';
+  const SESSION_KEY = 'grn_session';
+
+  // ── AUTH ──
+  const session = sessionStorage.getItem(SESSION_KEY);
+  if (!session) {
+    window.location.replace('login.html');
+  }
+
+  let sessionData = {};
+  try { sessionData = JSON.parse(session) || {}; } catch(e) {}
+
+  const TOKEN = sessionData.token || session || '';
+  const USER_NAME = sessionData.name || sessionData.username || sessionData.user || 'User';
+  const USER_INITIALS = USER_NAME.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+
+  document.getElementById('shellAvatar').textContent = USER_INITIALS || 'U';
+  document.getElementById('shellUserName').textContent = USER_NAME;
+
+  function authHeaders() {
+    return {
+      'Content-Type': 'application/json',
+      'X-Session-Token': TOKEN
+    };
+  }
+
+  function doLogout() {
+    sessionStorage.removeItem(SESSION_KEY);
+    window.location.replace('login.html');
+  }
+
+  // ── DATA ──
+  let allVendors = [];
+  let editMode = false;
+  let editVendorId = null;
+  let confirmCallback = null;
+
+  // ── LOAD VENDORS ──
+  async function loadVendors() {
+    document.getElementById('tableMeta').textContent = 'Loading…';
+    document.getElementById('vendorTbody').innerHTML =
+      '<tr class="loading-row"><td colspan="11"><span class="spinner"></span>Loading vendors…</td></tr>';
+    try {
+      const res = await fetch(`${API_BASE}/vendors`, {
+        headers: { 'X-Session-Token': TOKEN }
+      });
+      if (res.status === 401) { doLogout(); return; }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      allVendors = Array.isArray(data) ? data : (data.vendors || data.data || []);
+      applyFilter();
+    } catch (err) {
+      document.getElementById('vendorTbody').innerHTML =
+        `<tr><td colspan="11" style="text-align:center;padding:40px;color:#bb0000;">
+          Failed to load vendors. <small>${err.message}</small>
+        </td></tr>`;
+      document.getElementById('tableMeta').textContent = 'Error loading data.';
+      showToast('Failed to load vendors: ' + err.message, 'error');
+    }
+  }
+
+  // ── FILTER ──
+  function applyFilter() {
+    const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+    const sf = document.getElementById('statusFilter').value;
+
+    let filtered = allVendors.filter(v => {
+      const active = (v.active_yn || v.status || 'Y').toString().toUpperCase() === 'Y';
+      if (sf === 'active' && !active) return false;
+      if (sf === 'inactive' && active) return false;
+      if (q) {
+        const hay = [
+          v.vendor_id || v.id || '',
+          v.vendor_name || v.name || '',
+          v.city || '',
+          v.gst_no || v.gst || ''
+        ].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    renderTable(filtered);
+    document.getElementById('tableMeta').textContent =
+      `Showing ${filtered.length} of ${allVendors.length} vendor${allVendors.length !== 1 ? 's' : ''}`;
+  }
+
+  // ── RENDER TABLE ──
+  function renderTable(vendors) {
+    const tbody = document.getElementById('vendorTbody');
+    if (!vendors.length) {
+      tbody.innerHTML = `
+        <tr><td colspan="11">
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.88.18-1.32C18 2.54 15.96.5 13.5.5c-1.38 0-2.57.66-3.33 1.67L9 3.5l-1.17-1.33C7.07 1.16 5.88.5 4.5.5 2.04.5 0 2.54 0 5c0 .44.11.88.18 1.32H0v2h20V6zm-8.5-1.5a.5.5 0 0 1 1 0 .5.5 0 0 1-1 0zM4.5 2.5a.5.5 0 0 1 1 0 .5.5 0 0 1-1 0zM0 20c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V10H0v10z"/></svg>
+            <p>No vendors found</p>
+            <small>Try adjusting the search or filter.</small>
+          </div>
+        </td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = vendors.map((v, i) => {
+      const id = v.vendor_id || v.id || '';
+      const name = v.vendor_name || v.name || '';
+      const type = v.type || '';
+      const city = v.city || '';
+      const state = v.state || '';
+      const gst = v.gst_no || v.gst || '';
+      const contact = v.contact_no || v.contact || '';
+      const payment = v.payment_terms || '';
+      const active = (v.active_yn || v.status || 'Y').toString().toUpperCase() === 'Y';
+
+      const badge = active
+        ? `<span class="badge badge-active"><span class="badge-dot"></span>Active</span>`
+        : `<span class="badge badge-inactive"><span class="badge-dot"></span>Inactive</span>`;
+
+      const toggleTitle = active ? 'Deactivate Vendor' : 'Activate Vendor';
+      const toggleClass = active ? 'toggle-active' : 'toggle-inactive';
+      const toggleIcon = active
+        ? `<svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>`
+        : `<svg viewBox="0 0 24 24"><path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z"/></svg>`;
+
+      return `<tr>
+        <td>${i + 1}</td>
+        <td class="td-id">${esc(id)}</td>
+        <td class="td-name">${esc(name)}</td>
+        <td>${esc(type)}</td>
+        <td>${esc(city)}</td>
+        <td>${esc(state)}</td>
+        <td class="td-gst">${esc(gst)}</td>
+        <td>${esc(contact)}</td>
+        <td>${esc(payment)}</td>
+        <td>${badge}</td>
+        <td>
+          <div class="action-wrap">
+            <button class="icon-btn edit" onclick="openPanel(${JSON.stringify(v).replace(/"/g,'&quot;')})" title="Edit Vendor">
+              <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+            </button>
+            <button class="icon-btn ${toggleClass}" onclick="toggleStatus('${esc(id)}', ${active})" title="${toggleTitle}">
+              ${toggleIcon}
+            </button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function esc(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── PANEL ──
+  function openPanel(vendorObj) {
+    clearFormErrors();
+    if (vendorObj) {
+      // Edit mode
+      editMode = true;
+      editVendorId = vendorObj.vendor_id || vendorObj.id || '';
+      document.getElementById('panelTitle').textContent = 'Edit Vendor';
+      document.getElementById('panelSub').textContent = `Vendor ID: ${editVendorId}`;
+      populateForm(vendorObj);
+      document.getElementById('fVendorId').readOnly = true;
+      document.getElementById('fVendorId').style.background = 'var(--grey-bg)';
+    } else {
+      // New mode
+      editMode = false;
+      editVendorId = null;
+      document.getElementById('panelTitle').textContent = 'New Vendor';
+      document.getElementById('panelSub').textContent = 'Fill in the details below';
+      clearForm();
+      document.getElementById('fVendorId').readOnly = false;
+      document.getElementById('fVendorId').style.background = '';
+    }
+
+    const overlay = document.getElementById('panelOverlay');
+    const panel = document.getElementById('slidePanel');
+    overlay.classList.add('open');
+    setTimeout(() => overlay.classList.add('visible'), 10);
+    panel.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closePanel() {
+    const overlay = document.getElementById('panelOverlay');
+    const panel = document.getElementById('slidePanel');
+    overlay.classList.remove('visible');
+    panel.classList.remove('open');
+    setTimeout(() => {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }, 280);
+  }
+
+  function populateForm(v) {
+    setVal('fVendorId', v.vendor_id || v.id || '');
+    setVal('fVendorName', v.vendor_name || v.name || '');
+    setVal('fType', v.type || '');
+    setVal('fGroup', v.group || '');
+    setVal('fGst', (v.gst_no || v.gst || '').toUpperCase());
+    setVal('fAddress', v.address || '');
+    setVal('fCity', v.city || '');
+    setVal('fState', v.state || '');
+    setVal('fContact', v.contact_no || v.contact || '');
+    setVal('fEmail', v.email || '');
+    setVal('fPaymentTerms', v.payment_terms || '');
+    setVal('fBankAccount', v.bank_account || '');
+  }
+
+  function clearForm() {
+    ['fVendorId','fVendorName','fType','fGroup','fGst','fAddress','fCity','fState',
+     'fContact','fEmail','fPaymentTerms','fBankAccount'].forEach(id => setVal(id, ''));
+  }
+
+  function setVal(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  }
+
+  // ── VALIDATION ──
+  function clearFormErrors() {
+    document.querySelectorAll('.field-error').forEach(e => e.classList.remove('show'));
+    document.querySelectorAll('.form-control.error').forEach(e => e.classList.remove('error'));
+  }
+
+  function showFieldError(fieldId, errId) {
+    document.getElementById(fieldId).classList.add('error');
+    document.getElementById(errId).classList.add('show');
+  }
+
+  const GST_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+  function validateForm() {
+    clearFormErrors();
+    let valid = true;
+
+    const vendorId = document.getElementById('fVendorId').value.trim();
+    if (!vendorId) { showFieldError('fVendorId', 'errVendorId'); valid = false; }
+
+    const vendorName = document.getElementById('fVendorName').value.trim();
+    if (!vendorName) { showFieldError('fVendorName', 'errVendorName'); valid = false; }
+
+    const gst = document.getElementById('fGst').value.trim();
+    if (gst && !GST_REGEX.test(gst)) { showFieldError('fGst', 'errGst'); valid = false; }
+
+    return valid;
+  }
+
+  // ── SAVE ──
+  async function saveVendor() {
+    if (!validateForm()) return;
+
+    const saveBtn = document.getElementById('saveBtn');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving…';
+
+    const payload = {
+      vendor_id: document.getElementById('fVendorId').value.trim(),
+      vendor_name: document.getElementById('fVendorName').value.trim(),
+      type: document.getElementById('fType').value,
+      group: document.getElementById('fGroup').value,
+      gst_no: document.getElementById('fGst').value.trim().toUpperCase(),
+      address: document.getElementById('fAddress').value.trim(),
+      city: document.getElementById('fCity').value.trim(),
+      state: document.getElementById('fState').value,
+      contact_no: document.getElementById('fContact').value.trim(),
+      email: document.getElementById('fEmail').value.trim(),
+      payment_terms: document.getElementById('fPaymentTerms').value,
+      bank_account: document.getElementById('fBankAccount').value.trim()
+    };
+
+    try {
+      let res;
+      if (editMode) {
+        res = await fetch(`${API_BASE}/vendors/${encodeURIComponent(editVendorId)}`, {
+          method: 'PUT',
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+      } else {
+        res = await fetch(`${API_BASE}/vendors`, {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify(payload)
+        });
+      }
+
+      if (res.status === 401) { doLogout(); return; }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || errData.error || `HTTP ${res.status}`);
+      }
+
+      showToast(editMode ? 'Vendor updated successfully.' : 'Vendor created successfully.', 'success');
+      closePanel();
+      await loadVendors();
+    } catch (err) {
+      showToast('Save failed: ' + err.message, 'error');
+    } finally {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg> Save`;
+    }
+  }
+
+  // ── TOGGLE STATUS ──
+  function toggleStatus(vendorId, currentlyActive) {
+    if (currentlyActive) {
+      // Confirm before deactivating
+      openConfirm(
+        'Deactivate Vendor',
+        `Are you sure you want to deactivate vendor <strong>${esc(vendorId)}</strong>? They will be marked as Inactive.`,
+        async () => { await doToggle(vendorId, false); }
+      );
+    } else {
+      doToggle(vendorId, true);
+    }
+  }
+
+  async function doToggle(vendorId, activate) {
+    try {
+      const res = await fetch(`${API_BASE}/vendors/${encodeURIComponent(vendorId)}/status`, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: JSON.stringify({ active_yn: activate ? 'Y' : 'N' })
+      });
+      if (res.status === 401) { doLogout(); return; }
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || errData.error || `HTTP ${res.status}`);
+      }
+      showToast(`Vendor ${activate ? 'activated' : 'deactivated'} successfully.`, 'success');
+      await loadVendors();
+    } catch (err) {
+      showToast('Status update failed: ' + err.message, 'error');
+    }
+  }
+
+  // ── CONFIRM DIALOG ──
+  function openConfirm(title, msg, callback) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').innerHTML = msg;
+    confirmCallback = callback;
+    document.getElementById('confirmOverlay').classList.add('open');
+  }
+
+  function closeConfirm() {
+    confirmCallback = null;
+    document.getElementById('confirmOverlay').classList.remove('open');
+  }
+
+  function confirmOk() {
+    const cb = confirmCallback;
+    closeConfirm();
+    if (typeof cb === 'function') cb();
+  }
+
+  // Close confirm on overlay click
+  document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeConfirm();
+  });
+
+  // ── TOAST ──
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast ' + type;
+
+    let iconPath = '';
+    if (type === 'success') iconPath = 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z';
+    else if (type === 'error') iconPath = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z';
+    else iconPath = 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z';
+
+    toast.innerHTML = `<svg viewBox="0 0 24 24"><path d="${iconPath}"/></svg><span>${esc(msg)}</span>`;
+    container.appendChild(toast);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => toast.classList.add('show'));
+    });
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 250);
+    }, 3500);
+  }
+
+  // ── GST AUTO UPPERCASE ──
+  document.getElementById('fGst').addEventListener('input', function() {
+    const pos = this.selectionStart;
+    this.value = this.value.toUpperCase();
+    this.setSelectionRange(pos, pos);
+  });
+
+  // ── KEYBOARD: ESC closes panel ──
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      if (document.getElementById('confirmOverlay').classList.contains('open')) {
+        closeConfirm();
+      } else if (document.getElementById('slidePanel').classList.contains('open')) {
+        closePanel();
+      }
+    }
+  });
+
+  // ── INIT ──
+  loadVendors();
+</script>
+</body>
+</html>
